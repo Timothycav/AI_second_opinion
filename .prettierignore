@@ -1,0 +1,6 @@
+.next/
+node_modules/
+dist/
+drizzle/
+*.min.js
+package-lock.json
