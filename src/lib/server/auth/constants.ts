@@ -1,4 +1,6 @@
 export const SESSION_COOKIE_NAME = "ais_session";
+export const POST_LOGIN_REDIRECT_COOKIE = "ais_post_login";
+export const POST_LOGIN_REDIRECT_TTL_SECONDS = 60 * 30;
 
 export const SESSION_DURATION_SECONDS = 60 * 60 * 24 * 30;
 

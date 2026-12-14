@@ -24,13 +24,27 @@ export default function FacultyHomePage() {
         >
           <h2 className="text-base font-semibold text-slate-900">Cases</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Author, preview, and publish cases. Required for assignments.
+            Author, preview, and publish cases. Required before adding to a set.
           </p>
         </Link>
-        <div className="rounded-md border border-dashed border-slate-200 bg-white p-4 text-sm text-slate-500">
-          <h2 className="text-base font-semibold text-slate-400">Courses</h2>
-          <p className="mt-1">Course creation and invite flow lands with AIS-7.</p>
-        </div>
+        <Link
+          href="/faculty/case-sets"
+          className="rounded-md border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400"
+        >
+          <h2 className="text-base font-semibold text-slate-900">Case sets</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Group published cases into sets. Mind the 25–30% NONE target.
+          </p>
+        </Link>
+        <Link
+          href="/faculty/courses"
+          className="rounded-md border border-slate-200 bg-white p-4 shadow-sm hover:border-slate-400"
+        >
+          <h2 className="text-base font-semibold text-slate-900">Courses</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Create a course, invite students by join code, and assign case sets.
+          </p>
+        </Link>
       </nav>
     </main>
   );
