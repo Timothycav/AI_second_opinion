@@ -23,6 +23,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.68.0",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
     "drizzle-orm": "^0.38.3",
     "next": "15.5.29",
     "pg": "^8.13.1",
