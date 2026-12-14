@@ -6,7 +6,7 @@ Trains health-professions students to evaluate AI-generated clinical recommendat
 
 ## Stack
 
-See [docs/stack-decision.md](./docs/stack-decision.md) for the full rationale. Short version: Next.js 15 + TypeScript + Postgres (Drizzle) + Anthropic Claude (`@anthropic-ai/sdk`) + Auth.js magic link + Tailwind + shadcn/ui, deployed on Vercel + Neon.
+See [docs/stack-decision.md](./docs/stack-decision.md) for the full rationale. Short version: Next.js 15 + TypeScript + Postgres (Drizzle) + Anthropic Claude (`@anthropic-ai/sdk`) + hand-rolled magic-link auth (HMAC-signed session cookie) + Tailwind + shadcn/ui, deployed on Vercel + Neon.
 
 The Claude model name lives in one place: [`config/model.ts`](./config/model.ts).
 
@@ -30,9 +30,11 @@ See [.env.example](./.env.example) for the full list. The app will boot with non
 |---|---|---|
 | `DATABASE_URL` | Everything that persists | `docker run --name ais-pg -e POSTGRES_PASSWORD=dev -p 5432:5432 -d postgres:16`, or a [Neon](https://neon.tech) dev branch |
 | `ANTHROPIC_API_KEY` | LLM features | <https://console.anthropic.com> — server only, never commit |
-| `AUTH_SECRET` | Magic link sessions | `openssl rand -base64 32` |
-| `AUTH_URL` | Magic link callbacks | `http://localhost:3000` locally |
-| `RESEND_API_KEY` | Sending magic links | <https://resend.com> |
+| `AUTH_SECRET` | Magic link sessions (required to sign cookies) | `openssl rand -base64 32` |
+| `AUTH_URL` | Magic link callback URL in emails | `http://localhost:3000` locally |
+| `RESEND_API_KEY` | Sending magic-link emails | <https://resend.com> — without this, the magic-link URL is logged to stdout so dev still works |
+| `EMAIL_FROM` | From: address on magic-link emails | `"AI Second Opinion <no-reply@yourdomain>"` |
+| `FACULTY_EMAILS` | Comma-separated allowlist of emails that get `role=faculty` on first sign-in | `prof@school.edu,ta@school.edu` |
 
 ## Make targets
 
@@ -87,8 +89,37 @@ src/
 
 Staging deploy runbook: [docs/deploy.md](./docs/deploy.md). As of 2026-12-13 we are waiting on Vercel + Neon credentials (CEO owns provisioning); see follow-up issue linked from AIS-2.
 
+## Auth flow
+
+Magic-link only; no passwords. The signed-cookie session format and the HTTP
+routes are in `src/app/api/auth/` and `src/lib/server/auth/`.
+
+```
+/login              → email form (server action POSTs to requestMagicLinkAction)
+/login/sent         → "check your email" page
+/api/auth/verify?token=…  → consumes a token, sets cookie, redirects to /student or /faculty
+/api/auth/logout    → clears cookie, marks sessions.revoked_at
+/student, /faculty  → role-gated layouts call requireSession(role)
+```
+
+Role assignment on first sign-in reads `FACULTY_EMAILS`; everyone else is
+`student`. Promotion from student → faculty happens automatically on the next
+sign-in when the allowlist changes; demotion is deliberately a manual DB
+operation.
+
+### Live smoke
+
+After `npm run dev` and a `drizzle-kit migrate`:
+
+```bash
+node scripts/smoke-auth.mjs
+```
+
+Seeds verification tokens directly in Postgres, drives /api/auth/verify over
+HTTP, then exercises the role gate and logout. All eight checks must pass.
+
 ## Related issues
 
 - `AIS-2` — this bootstrap.
-- `AIS-3` — case + attempt schema (next up).
+- `AIS-3` — case + attempt schema.
 - `AIS-4` — magic-link auth + role model.

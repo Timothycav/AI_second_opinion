@@ -23,6 +23,14 @@ const EnvSchema = z.object({
     .optional(),
   AUTH_URL: z.string().url().describe("Public base URL of the app.").optional(),
   RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z
+    .string()
+    .describe("Sender address for magic-link email, e.g. 'AI Second Opinion <no-reply@domain>'.")
+    .optional(),
+  FACULTY_EMAILS: z
+    .string()
+    .describe("Comma-separated email allowlist that gets the faculty role on first sign-in.")
+    .optional(),
 });
 
 // Production MUST have all required values. Development can be partial so a

@@ -21,7 +21,7 @@
 | UI | **React 19 + Tailwind CSS v4 + shadcn/ui** | shadcn is copy-in components (accessible, themeable) — no runtime dependency to version-pin. Tailwind keeps CSS small and consistent. |
 | ORM / migrations | **Drizzle ORM + drizzle-kit** | Schema is TypeScript; migrations are SQL files reviewable in PRs. Lighter than Prisma's generated client and faster in serverless. |
 | Database | **PostgreSQL 16** | Local: any reachable Postgres via `DATABASE_URL` (docker, Postgres.app, or a Neon dev branch). Staging/prod: Neon (serverless, branching on PR). |
-| Auth | **Auth.js (NextAuth) v5 with Email (magic link) provider** | Drop-in magic link now. Provider model lets us add SAML/OIDC later without touching the session layer. Sessions stored in Postgres via Drizzle adapter. |
+| Auth | **Hand-rolled magic-link (HMAC-signed session cookie + Postgres sessions table)** | Simpler surface for a security-sensitive feature; rate limiting lives in our own route; no adapter upgrades to track. Auth.js v5 remains the fallback if we need OIDC/SAML before building our own IdP flow. See [AIS-4](../README.md) for the implementation. |
 | Email | **Resend** | Simple API, generous dev tier. Needed for magic links and faculty invites. |
 | LLM SDK | **`@anthropic-ai/sdk`** | Official SDK, streaming, tool use, prompt caching. Model name lives in `config/model.ts` — see below. |
 | Validation | **Zod** | Runtime validation at every boundary (form input, API input, LLM JSON output, env vars). |
@@ -58,5 +58,5 @@ Default: `claude-sonnet-4-6` — strong reasoning for rubric feedback, fast enou
 ## Open questions tracked as follow-up issues
 
 - Staging deploy credentials (Vercel + Neon). Blocks the "deployed to staging" sub-deliverable of AIS-2 until CEO provisions.
-- SSO target institution — affects whether we use NextAuth's SAML provider or a dedicated OIDC flow. Needed before the second cohort, not the pilot.
+- SSO target institution — affects whether we add Auth.js's SAML provider or a dedicated OIDC flow behind the existing session layer. Needed before the second cohort, not the pilot.
 - Email sender domain for Resend. Needs DNS access.
