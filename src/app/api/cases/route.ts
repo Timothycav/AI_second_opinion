@@ -6,6 +6,7 @@ import { db } from "@/db/client";
 import { cases } from "@/db/schema/cases";
 import { CaseSchema } from "@/lib/cases/schema";
 import { caseToInsert, rowToCase } from "@/lib/cases/model";
+import { getSession } from "@/lib/server/auth/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,10 +15,15 @@ export const dynamic = "force-dynamic";
  * GET /api/cases
  *   Optional query: review_status=draft|reviewed|published
  *
- * Note: no auth gate yet — AIS-4 wires auth, AIS-5 restricts to faculty.
- * Until then this is dev-only surface used to prove round-trip.
+ * Faculty-gated: students see cases through their assignments, not this
+ * authoring endpoint.
  */
 export async function GET(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "faculty") {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   const url = new URL(req.url);
   const reviewStatus = url.searchParams.get("review_status");
   const parsedStatus = reviewStatus
@@ -43,6 +49,11 @@ export async function GET(req: Request) {
  * `id` (slug) returns 409. Any other DB error bubbles up as 500.
  */
 export async function POST(req: Request) {
+  const session = await getSession();
+  if (!session || session.role !== "faculty") {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   let body: unknown;
   try {
     body = await req.json();
