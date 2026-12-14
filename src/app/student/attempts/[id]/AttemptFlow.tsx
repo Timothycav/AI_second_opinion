@@ -273,9 +273,7 @@ export function AttemptFlow({
           )}
         </div>
 
-        <div className="mt-3 rounded-md border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
-          Follow-up chat with the AI ships next (AIS-7).
-        </div>
+        <ChatPanel attemptId={attemptId} />
       </section>
 
       {/* Decision */}
@@ -414,6 +412,139 @@ function KeyValueBlock({
           </ul>
         )}
       </dd>
+    </div>
+  );
+}
+
+type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+  blocked?: boolean;
+};
+
+/**
+ * Follow-up chat panel. The LLM is called server-side only — this component
+ * just posts the message, appends the reply, and surfaces errors. The server
+ * is also what redacts answer leaks, so the UI can trust whatever comes back.
+ */
+function ChatPanel({ attemptId }: { attemptId: string }) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const disabled = sending || input.trim().length === 0;
+
+  const onSend = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const message = input.trim();
+      if (!message || sending) return;
+      setSending(true);
+      setError(null);
+      setInput("");
+      setMessages((m) => [...m, { role: "user", content: message }]);
+      try {
+        postEvent(attemptId, "chat_sent", { chars: message.length });
+        const res = await fetch(`/api/attempts/${attemptId}/chat`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => ({}))) as { error?: string };
+          const label = data.error ?? `chat failed (${res.status})`;
+          setError(label);
+          return;
+        }
+        const data = (await res.json()) as {
+          reply: string;
+          blocked?: boolean;
+          turn?: number;
+        };
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", content: data.reply, blocked: !!data.blocked },
+        ]);
+        postEvent(attemptId, "chat_received", {
+          turn: data.turn,
+          blocked: !!data.blocked,
+        });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "chat failed");
+      } finally {
+        setSending(false);
+      }
+    },
+    [attemptId, input, sending],
+  );
+
+  return (
+    <div className="mt-3 rounded-md border border-slate-200 bg-white p-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-medium text-slate-800">Ask the AI</span>
+        <span className="text-[10px] uppercase tracking-wide text-slate-500">
+          Fictional case · training use only
+        </span>
+      </div>
+
+      {messages.length === 0 ? (
+        <p className="mt-2 text-xs text-slate-500">
+          Ask the AI follow-up questions about this patient. It will not confirm
+          whether its recommendation is correct.
+        </p>
+      ) : (
+        <ul className="mt-2 flex flex-col gap-2">
+          {messages.map((m, i) => (
+            <li
+              key={i}
+              className={`rounded-md p-2 text-sm ${
+                m.role === "user"
+                  ? "bg-slate-100 text-slate-900"
+                  : m.blocked
+                    ? "border border-amber-300 bg-amber-50 text-amber-900"
+                    : "bg-sky-50 text-slate-900"
+              }`}
+            >
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                {m.role === "user" ? "You" : "AI"}
+              </div>
+              <p className="mt-0.5 whitespace-pre-wrap">{m.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {error && (
+        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800">
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={onSend} className="mt-2 flex items-end gap-2">
+        <textarea
+          rows={2}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Ask a question about this patient…"
+          className="min-h-[2.5rem] flex-1 resize-none rounded-md border border-slate-300 p-2 text-sm"
+          onKeyDown={(e) => {
+            // Cmd/Ctrl+Enter sends. Plain Enter inserts a newline so students
+            // can compose multi-line clinical questions without losing text.
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              if (!disabled) void onSend(e as unknown as React.FormEvent);
+            }
+          }}
+        />
+        <button
+          type="submit"
+          disabled={disabled}
+          className="h-10 shrink-0 rounded-md bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+        >
+          {sending ? "…" : "Send"}
+        </button>
+      </form>
     </div>
   );
 }
