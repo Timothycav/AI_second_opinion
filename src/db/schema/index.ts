@@ -1,5 +1,5 @@
 /**
- * Schema entry point. AIS-3 adds the first tables here (courses, users,
- * cases, attempts, ...). Drizzle-kit picks up every file in this folder.
+ * Schema entry point. Drizzle-kit picks up every file in this folder.
  */
-export {};
+export * from "./auth";
+export * from "./cases";
