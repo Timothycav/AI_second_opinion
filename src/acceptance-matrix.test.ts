@@ -127,9 +127,16 @@ const CRITERIA: readonly Criterion[] = [
       "The faculty dashboard shows correct over-reliance and over-rejection " +
       "rates for a test class of 15 simulated students.",
     evidence: [
-      // AIS-10 lands the dashboard + simulated-class test. Until then this row
-      // points at the open issue rather than a non-existent fixture so the
-      // acceptance matrix can't be marked green on a false positive.
+      {
+        kind: "unit_test",
+        path: "src/lib/metrics/compute.test.ts",
+        mustContain: ["15-student truth table", "overReliance", "overRejection"],
+      },
+      {
+        kind: "unit_test",
+        path: "src/lib/metrics/csv.test.ts",
+        mustContain: ["deidentify", "csvHeader"],
+      },
       {
         kind: "manual_checklist",
         path: "docs/qa-launch-checklist.md",

@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -13,6 +14,14 @@ import {
 
 import { users } from "./auth";
 import { cases } from "./cases";
+
+/**
+ * Cohort tag used by the faculty dashboard's pre/post comparison (AIS-10).
+ * Null is "untagged" — the default and the common case. Only one `pre` and
+ * one `post` case set should be tagged per faculty workflow; the dashboard
+ * surfaces a delta only when both are present inside the same course.
+ */
+export const caseSetCohortTagEnum = pgEnum("case_set_cohort_tag", ["pre", "post"]);
 
 /**
  * Faculty-owned course. Students join via `joinCode` (short, uppercase, no
@@ -73,6 +82,7 @@ export const caseSets = pgTable(
       .references(() => users.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
     noneFractionBp: integer("none_fraction_bp").notNull().default(0),
+    cohortTag: caseSetCohortTagEnum("cohort_tag"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
