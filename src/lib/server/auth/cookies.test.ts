@@ -30,7 +30,13 @@ describe("session cookie", () => {
   it("rejects a tampered signature", () => {
     const cookie = encodeSessionCookie(payload, SECRET);
     const [p, sig] = cookie.split(".");
-    const tampered = `${p}.${sig!.slice(0, -1)}X`;
+    // Flip a char in the middle of the signature. The final base64url char of
+    // a 43-char SHA-256 sig only carries 4 significant bits, so tampering it
+    // collides ~1/16 of the time; middle chars carry 6 bits and always decode
+    // to a different byte.
+    const mid = Math.floor(sig!.length / 2);
+    const swap = sig![mid] === "A" ? "B" : "A";
+    const tampered = `${p}.${sig!.slice(0, mid)}${swap}${sig!.slice(mid + 1)}`;
     expect(decodeSessionCookie(tampered, SECRET)).toBeNull();
   });
 
