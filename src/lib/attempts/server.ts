@@ -8,11 +8,19 @@ import type { AttemptRow } from "@/db/schema/attempts";
 import type { CaseRow } from "@/db/schema/cases";
 import { isAssignable } from "@/lib/cases/schema";
 
+import { rowToCase } from "@/lib/cases/model";
+
+import {
+  scoreJustification,
+  type JustificationFeedback,
+  type LlmClient,
+} from "./justification";
 import {
   AttemptDecisionInput,
   wordCount,
   type AttemptDecisionInput as DecisionInput,
 } from "./schema";
+import { scoreDecision } from "./scoring";
 
 export type AttemptAccessError =
   | { kind: "not_found" }
@@ -120,10 +128,21 @@ export async function listEvents(attemptId: string) {
 /**
  * Submit the student's decision. Idempotent-safe at the DB level because a
  * second call will see `submittedAt` already set and return already_submitted.
+ *
+ * Side effects on success:
+ *   - Deterministic decision score written to attempts.decision_correct /
+ *     decision_score_reason (see scoring.ts).
+ *   - LLM justification feedback written to attempts.justification_feedback,
+ *     with a status in justification_feedback_status
+ *     ("ok" | "invalid_json" | "llm_error").
+ *     Failure is non-fatal: the attempt is still marked submitted.
  */
 export async function submitDecision(params: {
   attempt: AttemptRow;
+  case: CaseRow;
   input: DecisionInput;
+  /** Injectable LLM client for tests. Defaults to the real Anthropic client. */
+  llm?: LlmClient;
 }): Promise<
   | { ok: true; attempt: AttemptRow }
   | { ok: false; error: "already_submitted" }
@@ -133,6 +152,17 @@ export async function submitDecision(params: {
   }
 
   const parsed = AttemptDecisionInput.parse(params.input);
+  const authoredCase = rowToCase(params.case);
+
+  const decisionScore = scoreDecision({
+    decision: parsed.decision,
+    modification_text: parsed.modification_text ?? null,
+    correct_action: authoredCase.correct_action,
+    acceptable_modifications: authoredCase.acceptable_modifications,
+  });
+
+  // Mark the attempt submitted FIRST. Idempotency depends on this atomic
+  // write. Feedback fields are updated separately below.
   const now = new Date();
   const [updated] = await db()
     .update(attempts)
@@ -143,6 +173,8 @@ export async function submitDecision(params: {
         parsed.decision === "modify" ? (parsed.modification_text?.trim() ?? null) : null,
       justification: parsed.justification,
       justificationWordCount: wordCount(parsed.justification),
+      decisionCorrect: decisionScore.correct ? 1 : 0,
+      decisionScoreReason: decisionScore.reason,
     })
     .where(and(eq(attempts.id, params.attempt.id), isNull(attempts.submittedAt)))
     .returning();
@@ -155,8 +187,44 @@ export async function submitDecision(params: {
   await appendEvent({
     attemptId: updated.id,
     kind: "decision_submitted",
-    payload: { decision: updated.decision },
+    payload: { decision: updated.decision, correct: decisionScore.correct },
   });
 
-  return { ok: true, attempt: updated };
+  // Request LLM feedback. Failure here must NOT fail the submit — the debrief
+  // just shows "feedback unavailable" with a retry hint.
+  const feedbackResult = await scoreJustification(
+    {
+      justification: parsed.justification,
+      rubric: authoredCase.rubric,
+      case_title: authoredCase.title,
+      patient_brief: authoredCase.patient_brief,
+      ai_recommendation_text: authoredCase.ai_recommendation.text,
+      student_decision: parsed.decision,
+      student_modification_text: parsed.modification_text ?? null,
+      correct_action: authoredCase.correct_action,
+      expert_rationale: authoredCase.expert_rationale,
+      attempt_id: updated.id,
+    },
+    params.llm ? { client: params.llm } : {},
+  );
+
+  let feedbackToStore: JustificationFeedback | null = null;
+  let feedbackStatus: string;
+  if (feedbackResult.ok) {
+    feedbackToStore = feedbackResult.feedback;
+    feedbackStatus = "ok";
+  } else {
+    feedbackStatus = feedbackResult.error;
+  }
+
+  const [withFeedback] = await db()
+    .update(attempts)
+    .set({
+      justificationFeedback: feedbackToStore,
+      justificationFeedbackStatus: feedbackStatus,
+    })
+    .where(eq(attempts.id, updated.id))
+    .returning();
+
+  return { ok: true, attempt: withFeedback ?? updated };
 }

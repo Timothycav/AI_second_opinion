@@ -41,6 +41,7 @@ export async function POST(
 
   const result = await submitDecision({
     attempt: loaded.attempt,
+    case: loaded.case,
     input: parsed.data,
   });
   if (!result.ok) {

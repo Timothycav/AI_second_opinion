@@ -46,6 +46,17 @@ export const attempts = pgTable(
     modificationText: text("modification_text"),
     justification: text("justification"),
     justificationWordCount: integer("justification_word_count"),
+
+    // AIS-8 debrief fields. Populated at submit time.
+    // decisionCorrect: deterministic score vs. authored correct_action +
+    // acceptable_modifications. Null until the attempt is submitted.
+    decisionCorrect: integer("decision_correct"), // 0/1; nullable pre-submit
+    decisionScoreReason: text("decision_score_reason"),
+    // justificationFeedback: LLM-graded rubric scores + coaching comment.
+    // Null if the LLM call failed (feedback unavailable) — submit still
+    // succeeds. See justificationFeedbackStatus for the typed reason.
+    justificationFeedback: jsonb("justification_feedback"),
+    justificationFeedbackStatus: text("justification_feedback_status"),
   },
   (t) => ({
     userIdx: index("attempts_user_id_idx").on(t.userId),
