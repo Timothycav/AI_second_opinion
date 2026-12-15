@@ -28,38 +28,54 @@ export default async function LoginPage({
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-40px)] max-w-md flex-col justify-center gap-6 p-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
-      <p className="text-sm text-slate-600">
-        We&apos;ll email you a one-time sign-in link. No password.
-      </p>
-
-      <form action={submit} className="flex flex-col gap-3">
-        <label htmlFor="email" className="text-sm font-medium text-slate-700">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          className="rounded-md border border-slate-300 px-3 py-2 text-base shadow-sm focus:border-slate-500 focus:outline-none"
-          placeholder="you@school.edu"
-        />
-        <button
-          type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
-          Email me a sign-in link
-        </button>
-      </form>
-
-      {error ? (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          {humanizeError(error)}
+    <main className="page page-sm min-h-[calc(100vh-40px)] justify-center">
+      <div className="flex flex-col items-center gap-2 text-center">
+        <span className="appbar-brand-mark h-10 w-10 text-sm" aria-hidden="true">
+          AI
+        </span>
+        <h1 className="page-title">AI Second Opinion</h1>
+        <p className="hint max-w-sm">
+          A training environment for health-professions students to evaluate
+          AI-generated clinical recommendations.
         </p>
-      ) : null}
+      </div>
+
+      <div className="card">
+        <h2 className="section-title">Sign in</h2>
+        <p className="hint mt-1">
+          We&apos;ll email you a one-time sign-in link. No password needed.
+        </p>
+
+        <form action={submit} className="mt-4 flex flex-col gap-3">
+          <div className="form-row">
+            <label htmlFor="email" className="label">
+              Email
+            </label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className="input"
+              placeholder="you@school.edu"
+            />
+          </div>
+          <button type="submit" className="btn btn-primary">
+            Email me a sign-in link
+          </button>
+        </form>
+
+        {error ? (
+          <p role="alert" className="alert-error mt-4">
+            {humanizeError(error)}
+          </p>
+        ) : null}
+      </div>
+
+      <p className="text-center text-xs text-ink-500">
+        Faculty? Use your institutional email — your admin can upgrade your role.
+      </p>
     </main>
   );
 }

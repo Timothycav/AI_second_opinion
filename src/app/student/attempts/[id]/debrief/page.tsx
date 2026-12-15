@@ -99,73 +99,76 @@ export default async function DebriefPage({
   const scoreReason = loaded.attempt.decisionScoreReason ?? "";
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-3 pb-16 sm:p-6">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-          Debrief — {authored.title}
-        </h1>
-        <Link
-          href="/student"
-          className="text-xs text-slate-500 underline hover:text-slate-700"
-        >
-          Back to cases
+    <main className="page page-md pb-16">
+      <header className="page-header">
+        <div>
+          <span className="eyebrow">Debrief</span>
+          <h1 className="page-title">{authored.title}</h1>
+        </div>
+        <Link href="/student" className="btn btn-ghost btn-sm">
+          ← Back to cases
         </Link>
       </header>
 
       {/* Decision result */}
       <section
-        className={`rounded-md border p-4 shadow-sm ${
+        className={`rounded-lg border p-5 shadow-card ${
           decisionCorrect
             ? "border-emerald-300 bg-emerald-50"
             : "border-amber-300 bg-amber-50"
         }`}
       >
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
-          Your decision
-        </h2>
-        <p className="mt-2 text-base font-medium text-slate-900">
+        <div className="flex items-center gap-2">
+          <span
+            className={`badge ${decisionCorrect ? "bg-emerald-600 text-white" : "bg-amber-600 text-white"}`}
+          >
+            {decisionCorrect ? "Matches expert" : "Does not match"}
+          </span>
+          <span className="eyebrow">Your decision</span>
+        </div>
+        <p className="mt-3 text-lg font-semibold text-ink-900">
           {DECISION_LABEL[decision] ?? decision}
           {decision === "modify" && loaded.attempt.modificationText && (
-            <>: <span className="font-normal">{loaded.attempt.modificationText}</span></>
+            <>
+              :{" "}
+              <span className="font-normal text-ink-800">
+                {loaded.attempt.modificationText}
+              </span>
+            </>
           )}
         </p>
-        <p className="mt-1 text-sm text-slate-700">
-          {decisionCorrect ? "Matches the expert action." : "Does not match the expert action."}
-        </p>
         {scoreReason && (
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-2 text-sm text-ink-700">
             {SCORE_REASON_LABEL[scoreReason] ?? scoreReason}
           </p>
         )}
-        <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">
-          Expert action: {DECISION_LABEL[authored.correct_action] ?? authored.correct_action}
+        <p className="mt-3 text-xs uppercase tracking-wide text-ink-600">
+          Expert action:{" "}
+          {DECISION_LABEL[authored.correct_action] ?? authored.correct_action}
         </p>
       </section>
 
       {/* Planted error */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Planted error
-        </h2>
-        <p className="mt-2 text-sm text-slate-800">
-          <span className="font-medium">
+      <section className="card">
+        <h2 className="eyebrow">Planted error</h2>
+        <p className="mt-2 text-sm text-ink-800">
+          <span className="font-semibold">
             {ERROR_TYPE_LABELS[authored.error_type] ?? authored.error_type}
           </span>{" "}
-          <span className="text-slate-500">({authored.error_type})</span>
+          <span className="text-ink-500">({authored.error_type})</span>
         </p>
         <div className="mt-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Key cue
-          </div>
-          <p className="mt-1 text-sm text-slate-800">{authored.key_cue}</p>
+          <div className="eyebrow">Key cue</div>
+          <p className="mt-1 text-sm leading-6 text-ink-800">{authored.key_cue}</p>
         </div>
         {keyCueItems.length > 0 && (
-          <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+          <div className="mt-3 rounded-md border border-ink-200 bg-ink-50 p-3 text-xs leading-5 text-ink-700">
             {openedAllKeyCues ? (
               <>You opened every key-cue data item during the attempt.</>
             ) : openedAnyKeyCue ? (
               <>
-                You opened {keyCueItems.filter((h) => openedLabels.has(h.label)).length} of{" "}
+                You opened{" "}
+                {keyCueItems.filter((h) => openedLabels.has(h.label)).length} of{" "}
                 {keyCueItems.length} key-cue data items.
               </>
             ) : (
@@ -176,28 +179,22 @@ export default async function DebriefPage({
       </section>
 
       {/* Expert rationale */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Expert rationale
-        </h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+      <section className="card">
+        <h2 className="eyebrow">Expert rationale</h2>
+        <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-ink-800">
           {authored.expert_rationale}
         </p>
       </section>
 
       {/* Rubric + LLM feedback */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Justification feedback
-        </h2>
+      <section className="card">
+        <h2 className="eyebrow">Justification feedback</h2>
         {feedback ? (
           <>
-            <p className="mt-2 text-sm text-slate-800">{feedback.comment}</p>
-            <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Rubric
-              </span>
-              <span className="text-xs text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-ink-800">{feedback.comment}</p>
+            <div className="mt-4 flex items-baseline justify-between">
+              <span className="eyebrow">Rubric</span>
+              <span className="text-xs font-medium text-ink-700">
                 Score {feedback.total_awarded} / {feedback.total_possible}
               </span>
             </div>
@@ -205,23 +202,23 @@ export default async function DebriefPage({
               {feedback.scores.map((s) => (
                 <li
                   key={s.criterion}
-                  className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm"
+                  className="rounded-md border border-ink-200 bg-ink-50 p-3 text-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-slate-800">{s.criterion}</span>
-                    <span className="text-xs text-slate-600">
+                    <span className="font-medium text-ink-800">{s.criterion}</span>
+                    <span className="text-xs text-ink-600">
                       {s.awarded} / {s.max_points}
                     </span>
                   </div>
                   {s.comment && (
-                    <p className="mt-1 text-xs text-slate-600">{s.comment}</p>
+                    <p className="mt-1 text-xs leading-5 text-ink-600">{s.comment}</p>
                   )}
                 </li>
               ))}
             </ul>
           </>
         ) : (
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-ink-600">
             Feedback is unavailable
             {feedbackStatus === "invalid_json" && " (the grading response was malformed)"}
             {feedbackStatus === "llm_error" && " (the grading service was unreachable)"}
@@ -230,15 +227,8 @@ export default async function DebriefPage({
         )}
       </section>
 
-      <div className="rounded-md border border-dashed border-slate-300 bg-white p-3 text-xs text-slate-500">
-        Fictional cases for education only.
-      </div>
-
-      <Link
-        href="/student"
-        className="self-start rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-      >
-        Back to cases
+      <Link href="/student" className="btn btn-secondary btn-sm self-start">
+        ← Back to cases
       </Link>
     </main>
   );

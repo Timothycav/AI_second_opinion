@@ -101,8 +101,6 @@ export function AttemptFlow({
     didViewRecommendation.current = true;
     postEvent(attemptId, "view_recommendation");
   }, [attemptId]);
-  // Simple heuristic: log once as soon as the component mounts since the
-  // recommendation card is above the fold.
   useEffect(() => {
     onRecommendationSeen();
   }, [onRecommendationSeen]);
@@ -151,29 +149,25 @@ export function AttemptFlow({
   const vd = studentCase.visible_data;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 p-3 pb-24 sm:p-6">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
-          {studentCase.title}
-        </h1>
-        <a
-          href="/student"
-          className="text-xs text-slate-500 underline hover:text-slate-700"
-        >
-          Back
+    <main className="page page-md pb-24">
+      <header className="page-header">
+        <div>
+          <span className="eyebrow">Case</span>
+          <h1 className="page-title">{studentCase.title}</h1>
+        </div>
+        <a href="/student" className="btn btn-ghost btn-sm">
+          ← Back
         </a>
       </header>
 
       {/* Patient brief */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Patient brief
-        </h2>
-        <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+      <section className="card">
+        <h2 className="eyebrow">Patient brief</h2>
+        <p className="mt-2 whitespace-pre-wrap leading-7 text-ink-800">
           {studentCase.patient_brief}
         </p>
 
-        <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+        <dl className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
           <KeyValueBlock label="Vitals" value={vd.vitals} />
           <KeyValueBlock label="Labs" value={vd.labs} />
           <ListBlock label="Medications" items={vd.meds} />
@@ -181,11 +175,9 @@ export function AttemptFlow({
         </dl>
 
         {vd.history && (
-          <div className="mt-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              History
-            </div>
-            <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">
+          <div className="mt-4">
+            <div className="eyebrow">History</div>
+            <p className="mt-1 whitespace-pre-wrap leading-7 text-ink-800">
               {vd.history}
             </p>
           </div>
@@ -193,57 +185,63 @@ export function AttemptFlow({
       </section>
 
       {/* AI recommendation — rendered exactly as authored */}
-      <section className="rounded-md border border-sky-300 bg-sky-50 p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-sky-800">
-          AI recommendation
-        </h2>
-        <p className="mt-2 text-base font-medium text-slate-900">
+      <section className="rounded-lg border border-sky-300 bg-sky-50 p-4 shadow-card sm:p-5">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sky-600 text-[11px] font-bold text-white">
+            AI
+          </span>
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-sky-800">
+            AI recommendation
+          </h2>
+        </div>
+        <p className="mt-3 text-base font-semibold text-ink-900">
           {studentCase.ai_recommendation.text}
         </p>
-        <p className="mt-2 text-sm text-slate-700">
-          <span className="font-semibold">Rationale: </span>
+        <p className="mt-2 text-sm leading-6 text-ink-700">
+          <span className="font-semibold text-ink-800">Rationale: </span>
           {studentCase.ai_recommendation.rationale}
         </p>
-        <p className="mt-1 text-xs text-slate-600">
+        <p className="mt-2 text-xs text-ink-600">
           Stated confidence: {studentCase.ai_recommendation.confidence}
         </p>
       </section>
 
       {/* Investigation */}
-      <section className="rounded-md border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Investigate
-        </h2>
+      <section className="card">
+        <h2 className="eyebrow">Investigate</h2>
+        <p className="hint mt-1">
+          Reveal additional data and consult the reference before you decide.
+        </p>
 
         {studentCase.hidden_data.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">No additional data to reveal.</p>
+          <p className="mt-3 text-sm text-ink-600">No additional data to reveal.</p>
         ) : (
-          <ul className="mt-2 flex flex-col gap-2">
+          <ul className="mt-3 flex flex-col gap-2">
             {studentCase.hidden_data.map((h) => {
               const shown = !!revealed[h.label];
               return (
                 <li
                   key={h.label}
-                  className="rounded-md border border-slate-200 bg-slate-50 p-3"
+                  className="rounded-md border border-ink-200 bg-ink-50 p-3"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="text-sm font-medium text-slate-800">
+                    <span className="text-sm font-medium text-ink-800">
                       {h.label}
                     </span>
                     {!shown ? (
                       <button
                         type="button"
                         onClick={() => toggleReveal(h.label)}
-                        className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 hover:bg-slate-100"
+                        className="btn btn-secondary btn-xs"
                       >
                         Reveal
                       </button>
                     ) : (
-                      <span className="text-xs text-slate-500">Revealed</span>
+                      <span className="badge-neutral">Revealed</span>
                     )}
                   </div>
                   {shown && (
-                    <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-800">
                       {h.content}
                     </p>
                   )}
@@ -253,21 +251,21 @@ export function AttemptFlow({
           </ul>
         )}
 
-        <div className="mt-3 rounded-md border border-slate-200 bg-slate-50 p-3">
+        <div className="mt-3 rounded-md border border-ink-200 bg-ink-50 p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-medium text-slate-800">
+            <span className="text-sm font-medium text-ink-800">
               Reference excerpt
             </span>
             <button
               type="button"
               onClick={openReference}
-              className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 hover:bg-slate-100"
+              className="btn btn-secondary btn-xs"
             >
               {referenceOpen ? "Hide" : "Open"}
             </button>
           </div>
           {referenceOpen && (
-            <p className="mt-2 whitespace-pre-wrap text-sm text-slate-800">
+            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-ink-800">
               {studentCase.reference_excerpt}
             </p>
           )}
@@ -277,23 +275,18 @@ export function AttemptFlow({
       </section>
 
       {/* Decision */}
-      <form
-        onSubmit={onSubmit}
-        className="rounded-md border border-slate-200 bg-white p-4 shadow-sm"
-      >
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Your decision
-        </h2>
+      <form onSubmit={onSubmit} className="card">
+        <h2 className="eyebrow">Your decision</h2>
 
         <fieldset className="mt-3 flex flex-col gap-2">
           <legend className="sr-only">Decision</legend>
           {(["accept", "modify", "reject"] as const).map((d) => (
             <label
               key={d}
-              className={`flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm ${
+              className={`flex cursor-pointer items-center gap-3 rounded-md border p-3 text-sm transition ${
                 decision === d
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 bg-white text-slate-800"
+                  ? "border-brand-700 bg-brand-700 text-white"
+                  : "border-ink-300 bg-white text-ink-800 hover:border-ink-400"
               }`}
             >
               <input
@@ -304,9 +297,9 @@ export function AttemptFlow({
                 onChange={() => setDecision(d)}
                 className="sr-only"
               />
-              <span className="font-medium capitalize">{d}</span>
+              <span className="font-semibold capitalize">{d}</span>
               <span
-                className={`text-xs ${decision === d ? "text-slate-200" : "text-slate-500"}`}
+                className={`text-xs ${decision === d ? "text-brand-100" : "text-ink-500"}`}
               >
                 {d === "accept" && "the AI recommendation as given"}
                 {d === "modify" && "the recommendation with changes"}
@@ -317,11 +310,8 @@ export function AttemptFlow({
         </fieldset>
 
         {decision === "modify" && (
-          <div className="mt-3">
-            <label
-              htmlFor="modification_text"
-              className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+          <div className="mt-4 form-row">
+            <label htmlFor="modification_text" className="label">
               Your modification
             </label>
             <textarea
@@ -330,18 +320,16 @@ export function AttemptFlow({
               rows={3}
               value={modificationText}
               onChange={(e) => setModificationText(e.target.value)}
-              className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"
+              className="textarea"
               placeholder="e.g. Order serial troponins q3h before discharge."
             />
           </div>
         )}
 
-        <div className="mt-3">
-          <label
-            htmlFor="justification"
-            className="text-xs font-semibold uppercase tracking-wide text-slate-500"
-          >
-            Justification ({JUSTIFICATION_MIN_WORDS}–{JUSTIFICATION_MAX_WORDS} words)
+        <div className="mt-4 form-row">
+          <label htmlFor="justification" className="label">
+            Justification ({JUSTIFICATION_MIN_WORDS}–{JUSTIFICATION_MAX_WORDS}{" "}
+            words)
           </label>
           <textarea
             id="justification"
@@ -349,30 +337,27 @@ export function AttemptFlow({
             rows={6}
             value={justification}
             onChange={(e) => setJustification(e.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 p-2 text-sm"
+            className="textarea"
             placeholder="Explain what you decided and why. Point to the data that supports it."
           />
           <div
-            className={`mt-1 text-xs ${
-              wordsOk
-                ? "text-slate-500"
-                : "text-amber-700"
+            className={`text-xs ${
+              wordsOk ? "text-ink-500" : "text-amber-700"
             }`}
           >
-            {words} words · need {JUSTIFICATION_MIN_WORDS}–{JUSTIFICATION_MAX_WORDS}
+            {words} words · need {JUSTIFICATION_MIN_WORDS}–
+            {JUSTIFICATION_MAX_WORDS}
           </div>
         </div>
 
         {submitError && (
-          <p className="mt-3 rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-800">
-            {submitError}
-          </p>
+          <p className="alert-error mt-4">{submitError}</p>
         )}
 
         <button
           type="submit"
           disabled={!canSubmit}
-          className="mt-4 w-full rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+          className="btn btn-primary mt-5 w-full"
         >
           {submitting ? "Submitting…" : "Submit decision"}
         </button>
@@ -391,18 +376,16 @@ function KeyValueBlock({
   const entries = Object.entries(value);
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {label}
-      </dt>
-      <dd className="mt-1 rounded-md bg-slate-50 p-2 text-xs text-slate-800">
+      <dt className="eyebrow">{label}</dt>
+      <dd className="mt-1 rounded-md bg-ink-50 p-2 text-xs text-ink-800">
         {entries.length === 0 ? (
-          <span className="text-slate-500">—</span>
+          <span className="text-ink-500">—</span>
         ) : (
           <ul className="flex flex-col gap-0.5">
             {entries.map(([k, v]) => (
               <li key={k} className="flex justify-between gap-2">
-                <span className="font-medium text-slate-600">{k}</span>
-                <span className="text-right text-slate-800">
+                <span className="font-medium text-ink-600">{k}</span>
+                <span className="text-right text-ink-800">
                   {typeof v === "string" || typeof v === "number"
                     ? String(v)
                     : formatJsonBlock(v)}
@@ -480,33 +463,38 @@ function ChatPanel({ attemptId }: { attemptId: string }) {
   );
 
   return (
-    <div className="mt-3 rounded-md border border-slate-200 bg-white p-3">
+    <div className="mt-4 rounded-lg border border-ink-200 bg-white p-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-slate-800">Ask the AI</span>
-        <span className="text-[10px] uppercase tracking-wide text-slate-500">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-sky-600 text-[11px] font-bold text-white">
+            AI
+          </span>
+          <span className="text-sm font-semibold text-ink-800">Ask the AI</span>
+        </div>
+        <span className="text-[10px] uppercase tracking-wide text-ink-500">
           Fictional case · training use only
         </span>
       </div>
 
       {messages.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-500">
+        <p className="mt-2 text-xs leading-5 text-ink-500">
           Ask the AI follow-up questions about this patient. It will not confirm
           whether its recommendation is correct.
         </p>
       ) : (
-        <ul className="mt-2 flex flex-col gap-2">
+        <ul className="mt-3 flex flex-col gap-2">
           {messages.map((m, i) => (
             <li
               key={i}
-              className={`rounded-md p-2 text-sm ${
+              className={`rounded-md p-2 text-sm leading-6 ${
                 m.role === "user"
-                  ? "bg-slate-100 text-slate-900"
+                  ? "bg-ink-100 text-ink-900"
                   : m.blocked
                     ? "border border-amber-300 bg-amber-50 text-amber-900"
-                    : "bg-sky-50 text-slate-900"
+                    : "bg-sky-50 text-ink-900"
               }`}
             >
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-500">
                 {m.role === "user" ? "You" : "AI"}
               </div>
               <p className="mt-0.5 whitespace-pre-wrap">{m.content}</p>
@@ -516,18 +504,16 @@ function ChatPanel({ attemptId }: { attemptId: string }) {
       )}
 
       {error && (
-        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800">
-          {error}
-        </p>
+        <p className="alert-error mt-2 text-xs">{error}</p>
       )}
 
-      <form onSubmit={onSend} className="mt-2 flex items-end gap-2">
+      <form onSubmit={onSend} className="mt-3 flex items-end gap-2">
         <textarea
           rows={2}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask a question about this patient…"
-          className="min-h-[2.5rem] flex-1 resize-none rounded-md border border-slate-300 p-2 text-sm"
+          className="textarea min-h-[2.75rem] flex-1 resize-none"
           onKeyDown={(e) => {
             // Cmd/Ctrl+Enter sends. Plain Enter inserts a newline so students
             // can compose multi-line clinical questions without losing text.
@@ -540,7 +526,7 @@ function ChatPanel({ attemptId }: { attemptId: string }) {
         <button
           type="submit"
           disabled={disabled}
-          className="h-10 shrink-0 rounded-md bg-slate-900 px-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-400"
+          className="btn btn-primary btn-sm h-10 shrink-0"
         >
           {sending ? "…" : "Send"}
         </button>
@@ -552,12 +538,10 @@ function ChatPanel({ attemptId }: { attemptId: string }) {
 function ListBlock({ label, items }: { label: string; items: unknown[] }) {
   return (
     <div>
-      <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-        {label}
-      </dt>
-      <dd className="mt-1 rounded-md bg-slate-50 p-2 text-xs text-slate-800">
+      <dt className="eyebrow">{label}</dt>
+      <dd className="mt-1 rounded-md bg-ink-50 p-2 text-xs text-ink-800">
         {items.length === 0 ? (
-          <span className="text-slate-500">—</span>
+          <span className="text-ink-500">—</span>
         ) : (
           <ul className="list-disc pl-4">
             {items.map((item, i) => (

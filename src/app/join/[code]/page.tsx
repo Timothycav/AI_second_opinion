@@ -67,47 +67,42 @@ export default async function JoinCoursePage({
 
 function renderNotFound(code: string) {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-40px)] max-w-md flex-col justify-center gap-4 p-8">
-      <h1 className="text-xl font-semibold tracking-tight">Invite not found</h1>
-      <p className="text-sm text-slate-600">
-        We couldn&apos;t find a course with code{" "}
-        <span className="font-mono">{code}</span>. Double-check the code with your
-        instructor.
-      </p>
-      <Link
-        href={STUDENT_HOME_PATH}
-        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-center text-sm text-slate-700 hover:bg-slate-100"
-      >
-        Go to your home
-      </Link>
+    <main className="page page-sm min-h-[calc(100vh-40px)] justify-center">
+      <div className="card">
+        <h1 className="page-title">Invite not found</h1>
+        <p className="hint mt-3">
+          We couldn&apos;t find a course with code{" "}
+          <span className="font-mono text-ink-800">{code}</span>. Double-check
+          the code with your instructor.
+        </p>
+        <Link href={STUDENT_HOME_PATH} className="btn btn-secondary btn-sm mt-5">
+          Go to your home
+        </Link>
+      </div>
     </main>
   );
 }
 
 function renderWrongAccount(courseName: string) {
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-40px)] max-w-md flex-col justify-center gap-4 p-8">
-      <h1 className="text-xl font-semibold tracking-tight">Signed in as faculty</h1>
-      <p className="text-sm text-slate-600">
-        You&apos;re currently signed in as a faculty account. Only student
-        accounts can enroll in <strong>{courseName}</strong>. Sign out and use
-        your student email to accept the invite.
-      </p>
-      <div className="flex gap-2">
-        <Link
-          href={FACULTY_HOME_PATH}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-        >
-          Back to faculty
-        </Link>
-        <form action="/api/auth/logout" method="post">
-          <button
-            type="submit"
-            className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            Sign out
-          </button>
-        </form>
+    <main className="page page-sm min-h-[calc(100vh-40px)] justify-center">
+      <div className="card">
+        <h1 className="page-title">Signed in as faculty</h1>
+        <p className="hint mt-3">
+          You&apos;re currently signed in as a faculty account. Only student
+          accounts can enroll in <strong>{courseName}</strong>. Sign out and
+          use your student email to accept the invite.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href={FACULTY_HOME_PATH} className="btn btn-secondary btn-sm">
+            Back to faculty
+          </Link>
+          <form action="/api/auth/logout" method="post">
+            <button type="submit" className="btn btn-primary btn-sm">
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   );

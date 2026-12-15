@@ -22,38 +22,32 @@ export default async function StudentAssignmentPage({
   if (items.length === 0) notFound();
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-40px)] max-w-2xl flex-col gap-4 p-4 sm:p-8">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
-          Cases in this set
-        </h1>
-        <Link
-          href="/student"
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-        >
+    <main className="page page-md">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Cases in this set</h1>
+          <p className="page-subtitle">
+            Select a case to begin. Each attempt is recorded automatically.
+          </p>
+        </div>
+        <Link href="/student" className="btn btn-secondary btn-sm">
           ← Home
         </Link>
       </header>
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {items.map((c) => (
-          <li
-            key={c.caseId}
-            className="rounded-md border border-slate-200 bg-white p-4 shadow-sm"
-          >
+          <li key={c.caseId} className="card">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-medium text-slate-900">{c.title}</h2>
-                <p className="mt-1 text-xs uppercase tracking-wide text-slate-500">
+                <h2 className="text-base font-semibold text-ink-900">{c.title}</h2>
+                <p className="mt-1 text-xs uppercase tracking-wide text-ink-500">
                   {c.difficulty} · {c.programs.join(", ")}
                 </p>
               </div>
               <form action="/student/attempts/start" method="post">
                 <input type="hidden" name="case_id" value={c.slug} />
-                <button
-                  type="submit"
-                  className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
-                >
+                <button type="submit" className="btn btn-primary btn-sm">
                   Start
                 </button>
               </form>

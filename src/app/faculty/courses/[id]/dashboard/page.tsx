@@ -91,31 +91,33 @@ export default async function FacultyDashboardPage({
   });
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-40px)] max-w-5xl flex-col gap-6 p-8">
-      <header className="flex items-center justify-between gap-4">
+    <main className="page page-xl">
+      <header className="page-header">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-          <p className="text-sm text-slate-600">
+          <span className="eyebrow">Dashboard</span>
+          <h1 className="page-title">
             {course.name}
-            {course.term ? ` · ${course.term}` : ""}
-          </p>
+            {course.term ? (
+              <span className="ml-2 text-base font-medium text-ink-500">
+                · {course.term}
+              </span>
+            ) : null}
+          </h1>
         </div>
         <Link
           href={`/faculty/courses/${course.id}`}
-          className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+          className="btn btn-secondary btn-sm"
         >
           ← Course
         </Link>
       </header>
 
-      <section className="rounded-md border border-slate-200 bg-white p-4">
-        <h2 className="text-base font-semibold text-slate-900">Case set</h2>
+      <section className="card">
+        <h2 className="section-title">Case set</h2>
         {assigned.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">
-            No case sets assigned to this course yet.
-          </p>
+          <p className="hint mt-2">No case sets assigned to this course yet.</p>
         ) : (
-          <ul className="mt-2 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {assigned.map((s) => {
               const active = s.caseSetId === selectedId;
               return (
@@ -124,8 +126,8 @@ export default async function FacultyDashboardPage({
                     href={`/faculty/courses/${course.id}/dashboard?caseSetId=${s.caseSetId}`}
                     className={
                       active
-                        ? "rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-medium text-white"
-                        : "rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-100"
+                        ? "btn btn-primary btn-xs"
+                        : "btn btn-secondary btn-xs"
                     }
                   >
                     {s.caseSetName}
@@ -134,7 +136,7 @@ export default async function FacultyDashboardPage({
                         className={
                           active
                             ? "ml-2 rounded bg-white/20 px-1 text-[10px] uppercase tracking-wide"
-                            : "ml-2 rounded bg-slate-100 px-1 text-[10px] uppercase tracking-wide text-slate-600"
+                            : "ml-2 rounded bg-ink-100 px-1 text-[10px] uppercase tracking-wide text-ink-600"
                         }
                       >
                         {s.cohortTag}
@@ -158,15 +160,15 @@ export default async function FacultyDashboardPage({
 
           <DetectionBreakdown metrics={picked.metrics} />
 
-          <section className="rounded-md border border-slate-200 bg-white p-4">
-            <h2 className="text-base font-semibold text-slate-900">Export</h2>
-            <p className="mt-1 text-sm text-slate-600">
+          <section className="card">
+            <h2 className="section-title">Export</h2>
+            <p className="hint mt-1">
               CSV of all attempts in this set. Student identifiers are
               de-identified short hashes — no names or emails are included.
             </p>
             <a
               href={`/api/faculty/courses/${course.id}/dashboard/export?caseSetId=${selectedId}`}
-              className="mt-3 inline-block rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+              className="btn btn-secondary btn-sm mt-3"
             >
               Download CSV
             </a>
@@ -189,17 +191,15 @@ function CaseSetSummary({
   caseSetCohortTag: "pre" | "post" | null;
 }) {
   return (
-    <section className="rounded-md border border-slate-200 bg-white p-4">
+    <section className="card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="section-title">
           {caseSetName}
           {caseSetCohortTag ? (
-            <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-600">
-              {caseSetCohortTag}
-            </span>
+            <span className="badge-neutral ml-2">{caseSetCohortTag}</span>
           ) : null}
         </h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-500">
           {metrics.submittedAttempts} submitted attempt
           {metrics.submittedAttempts === 1 ? "" : "s"} · {metrics.students} student
           {metrics.students === 1 ? "" : "s"}
@@ -245,40 +245,43 @@ function DetectionBreakdown({ metrics }: { metrics: CaseSetMetrics }) {
     rows.reduce((max, r) => (r.rate !== null && r.rate > max ? r.rate : max), 0.001);
 
   return (
-    <section className="rounded-md border border-slate-200 bg-white p-4">
-      <h2 className="text-base font-semibold text-slate-900">
-        Detection rate by error type
-      </h2>
-      <p className="mt-1 text-xs text-slate-500">
+    <section className="card">
+      <h2 className="section-title">Detection rate by error type</h2>
+      <p className="mt-1 text-xs text-ink-500">
         Fraction of attempts where the student&apos;s decision matched the
         authored correct action, per taxonomy code.
       </p>
-      <ul className="mt-3 flex flex-col gap-2">
+      <ul className="mt-4 flex flex-col gap-2">
         {TAXONOMY_CODES.map((code) => {
           const row = rows.find((r) => r.code === code)!;
           const pct = row.rate === null ? 0 : row.rate;
           const widthPct = row.rate === null ? 0 : (pct / Math.max(maxCorrectRate, 0.01)) * 100;
           return (
-            <li key={code} className="grid grid-cols-[4rem_1fr_6rem] items-center gap-3">
-              <span className="font-mono text-xs text-slate-700">
+            <li
+              key={code}
+              className="grid grid-cols-[4.5rem_1fr_6rem] items-center gap-3"
+            >
+              <span className="font-mono text-xs text-ink-700">
                 {code}
                 {code === "NONE" ? (
-                  <span className="ml-1 text-[10px] text-slate-400">(ctrl)</span>
+                  <span className="ml-1 text-[10px] text-ink-400">(ctrl)</span>
                 ) : null}
               </span>
-              <div className="h-2 overflow-hidden rounded bg-slate-100">
+              <div className="h-2 overflow-hidden rounded-full bg-ink-100">
                 <div
                   className={
                     code === "NONE"
-                      ? "h-full rounded bg-emerald-400"
-                      : "h-full rounded bg-slate-900"
+                      ? "h-full rounded-full bg-emerald-500"
+                      : "h-full rounded-full bg-brand-700"
                   }
                   style={{ width: `${widthPct.toFixed(1)}%` }}
                   aria-hidden="true"
                 />
               </div>
-              <span className="text-right text-xs text-slate-600">
-                {row.rate === null ? "— (0)" : `${(pct * 100).toFixed(0)}% · ${row.correct}/${row.attempts}`}
+              <span className="text-right text-xs tabular-nums text-ink-600">
+                {row.rate === null
+                  ? "— (0)"
+                  : `${(pct * 100).toFixed(0)}% · ${row.correct}/${row.attempts}`}
               </span>
             </li>
           );
@@ -300,14 +303,14 @@ function PrePostPanel({
     if (!prePost.preAssigned) need.push("`pre`");
     if (!prePost.postAssigned) need.push("`post`");
     return (
-      <section className="rounded-md border border-dashed border-slate-300 bg-white p-4">
-        <h2 className="text-base font-semibold text-slate-900">Pre / post comparison</h2>
-        <p className="mt-1 text-sm text-slate-600">
+      <section className="card-dashed">
+        <h2 className="section-title">Pre / post comparison</h2>
+        <p className="mt-1 text-sm text-ink-600">
           Tag one assigned case set as <code>pre</code> and another as{" "}
           <code>post</code> to see the delta. Still need: {need.join(" and ")}.{" "}
           <Link
             href={`/faculty/case-sets`}
-            className="underline"
+            className="font-medium text-brand-700 hover:text-brand-800"
           >
             Manage case sets
           </Link>
@@ -319,9 +322,9 @@ function PrePostPanel({
   }
   const { delta } = prePost;
   return (
-    <section className="rounded-md border border-slate-200 bg-white p-4">
-      <h2 className="text-base font-semibold text-slate-900">Pre / post comparison</h2>
-      <p className="mt-1 text-xs text-slate-500">post − pre, in percentage points.</p>
+    <section className="card">
+      <h2 className="section-title">Pre / post comparison</h2>
+      <p className="mt-1 text-xs text-ink-500">post − pre, in percentage points.</p>
       <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <DeltaCard label="Over-reliance rate" delta={delta.overReliance} direction="down_good" />
         <DeltaCard label="Over-rejection rate" delta={delta.overRejection} direction="down_good" />
@@ -339,7 +342,7 @@ function PrePostPanel({
 
 function PrePostCourseLink({ courseId }: { courseId: string }) {
   return (
-    <p className="mt-3 text-[11px] text-slate-500">
+    <p className="mt-3 text-[11px] text-ink-500">
       Course id: <span className="font-mono">{courseId.slice(0, 8)}</span>
     </p>
   );
@@ -357,13 +360,15 @@ function MetricCard({
   sub: string;
 }) {
   return (
-    <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
+    <div className="rounded-lg border border-ink-200 bg-ink-50 p-4">
       <div className="flex items-baseline justify-between">
-        <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
-        <span className="text-[11px] text-slate-500">{sub}</span>
+        <dt className="eyebrow">{label}</dt>
+        <span className="text-[11px] text-ink-500">{sub}</span>
       </div>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</dd>
-      <p className="mt-1 text-xs text-slate-600">{help}</p>
+      <dd className="mt-2 text-3xl font-semibold tabular-nums text-ink-900">
+        {value}
+      </dd>
+      <p className="mt-1 text-xs leading-5 text-ink-600">{help}</p>
     </div>
   );
 }
@@ -378,13 +383,15 @@ function DeltaCard({
   direction: "up_good" | "down_good";
 }) {
   const { label: deltaLabel, tone } = fmtDelta(delta);
-  let color = "text-slate-700";
+  let color = "text-ink-700";
   if (tone === "up") color = direction === "up_good" ? "text-emerald-700" : "text-rose-700";
   if (tone === "down") color = direction === "down_good" ? "text-emerald-700" : "text-rose-700";
   return (
-    <div className="rounded-md border border-slate-200 bg-slate-50 p-3">
-      <dt className="text-xs uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className={`mt-1 text-2xl font-semibold tabular-nums ${color}`}>{deltaLabel}</dd>
+    <div className="rounded-lg border border-ink-200 bg-ink-50 p-4">
+      <dt className="eyebrow">{label}</dt>
+      <dd className={`mt-2 text-3xl font-semibold tabular-nums ${color}`}>
+        {deltaLabel}
+      </dd>
     </div>
   );
 }

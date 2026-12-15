@@ -23,22 +23,22 @@ export function CreateCourseForm() {
         name="name"
         placeholder="Course name (e.g. Advanced Pharmacology)"
         required
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+        className="input"
       />
       <input
         name="term"
         placeholder="Term (optional, e.g. Spring 2027)"
-        className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+        className="input"
       />
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="btn btn-primary"
       >
         {pending ? "Creating…" : "Create course"}
       </button>
       {error ? (
-        <p className="sm:col-span-3 text-sm text-red-700">{error}</p>
+        <p className="form-error sm:col-span-3">{error}</p>
       ) : null}
     </form>
   );
