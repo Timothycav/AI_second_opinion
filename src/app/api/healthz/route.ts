@@ -25,12 +25,12 @@ async function probeDb(): Promise<DbStatus> {
 }
 
 export async function GET() {
-  const database = await probeDb();
+  const db = await probeDb();
   return NextResponse.json({
     ok: true,
     service: "ai-second-opinion",
     model: CLAUDE_MODEL,
     time: new Date().toISOString(),
-    database,
+    db,
   });
 }
