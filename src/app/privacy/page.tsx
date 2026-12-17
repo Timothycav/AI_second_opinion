@@ -30,8 +30,9 @@ export default function PrivacyPage() {
           <section>
             <h2 className="section-title">Who we are</h2>
             <p>
-              AI Second Opinion is operated by AI Second Opinion, Inc. (company
-              legal entity to be finalized). Contact:{" "}
+              AI Second Opinion is operated by the AI Second Opinion team, a
+              small group building an educational tool for health-professions
+              students. Contact:{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
                 href="mailto:privacy@aisecondopinion.com"
@@ -108,8 +109,9 @@ export default function PrivacyPage() {
             <p>
               Student data is treated as an education record under FERPA.
               Student names and emails are <strong>never</strong> sent to the
-              LLM; an attempt ID is used instead. Research exports are
-              de-identified per standard FERPA practice. If your institution
+              LLM; an attempt ID is used instead. Any future research export
+              will be de-identified under standard FERPA practice; we are not
+              exporting any data today. If your institution
               has specific FERPA requirements or a data-processing agreement
               request, contact us at{" "}
               <a

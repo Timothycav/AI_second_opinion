@@ -135,8 +135,8 @@ export default function TermsPage() {
           <section>
             <h2 className="section-title">Governing law</h2>
             <p>
-              To be finalized by CEO and legal review before public outreach
-              begins.
+              These terms are governed by the laws of the State of Delaware,
+              United States, without regard to conflicts of law principles.
             </p>
           </section>
 
