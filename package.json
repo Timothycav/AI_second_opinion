@@ -29,6 +29,7 @@
     "gray-matter": "^4.0.3",
     "next": "15.5.29",
     "pg": "^8.13.1",
+    "posthog-js": "^1.466.2",
     "react": "19.0.0",
     "react-dom": "19.0.0",
     "rehype-autolink-headings": "^7.1.0",
