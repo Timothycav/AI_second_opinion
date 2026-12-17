@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import { getArticle } from "@/lib/learn/content";
 
 export const runtime = "edge";
 export const size = { width: 1200, height: 630 };
@@ -7,23 +6,16 @@ export const contentType = "image/png";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateImageMetadata({ params }: Props) {
-  const { slug } = await params;
-  const article = await getArticle(slug);
-  return [
-    {
-      id: slug,
-      alt: article?.frontmatter.title ?? "AI Second Opinion — Learn",
-    },
-  ];
+function slugToTitle(slug: string): string {
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 export default async function OpenGraphImage({ params }: Props) {
   const { slug } = await params;
-  const article = await getArticle(slug);
-  const title = article?.frontmatter.title ?? "AI Second Opinion";
-  const description =
-    article?.frontmatter.description ?? "Calibrated AI trust, measured.";
+  const title = slugToTitle(slug);
 
   return new ImageResponse(
     (
@@ -91,12 +83,13 @@ export default async function OpenGraphImage({ params }: Props) {
           <div
             style={{
               fontSize: 32,
-              color: "#475569",
+              color: "#4338ca",
+              fontStyle: "italic",
               letterSpacing: "-0.01em",
               lineHeight: 1.3,
             }}
           >
-            {description}
+            Calibrated AI trust, measured.
           </div>
         </div>
 

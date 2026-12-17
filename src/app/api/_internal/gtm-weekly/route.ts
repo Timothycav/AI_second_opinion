@@ -16,7 +16,7 @@ export async function GET() {
 
   const client = db();
 
-  const [waitlistStats] = await client.execute(sql`
+  const waitlistResult = await client.execute(sql`
     SELECT
       COUNT(*)::int AS total,
       COUNT(*) FILTER (WHERE role = 'faculty')::int AS faculty,
@@ -29,7 +29,7 @@ export async function GET() {
     WHERE created_at >= now() - interval '7 days'
   `);
 
-  const [signupStats] = await client.execute(sql`
+  const signupResult = await client.execute(sql`
     SELECT COUNT(DISTINCT id)::int AS count
     FROM users
     WHERE first_seen_at >= now() - interval '7 days'
@@ -44,14 +44,17 @@ export async function GET() {
     ORDER BY count DESC
   `);
 
+  const waitlistStats = waitlistResult.rows[0] as Record<string, unknown> | undefined;
+  const signupStats = signupResult.rows[0] as Record<string, unknown> | undefined;
+
   return NextResponse.json({
     waitlist: {
-      total: (waitlistStats as Record<string, unknown>)?.total ?? 0,
-      faculty: (waitlistStats as Record<string, unknown>)?.faculty ?? 0,
-      student: (waitlistStats as Record<string, unknown>)?.student ?? 0,
-      edu_pct: (waitlistStats as Record<string, unknown>)?.edu_pct ?? 0,
+      total: waitlistStats?.total ?? 0,
+      faculty: waitlistStats?.faculty ?? 0,
+      student: waitlistStats?.student ?? 0,
+      edu_pct: waitlistStats?.edu_pct ?? 0,
     },
-    signups_via_magic_link: (signupStats as Record<string, unknown>)?.count ?? 0,
-    by_utm_source: utmRows as Array<{ source: string; count: number }>,
+    signups_via_magic_link: signupStats?.count ?? 0,
+    by_utm_source: utmRows.rows as unknown as Array<{ source: string; count: number }>,
   });
 }
