@@ -74,7 +74,7 @@ describeDb("magic-link request + consume", () => {
     expect(row?.email).toBe(studentEmail);
     expect(row?.consumedAt).toBeNull();
 
-    const user = await consumeMagicLink(raw);
+    const { user } = await consumeMagicLink(raw);
     expect(user.email).toBe(studentEmail);
     expect(user.role).toBe("student");
 
@@ -93,9 +93,32 @@ describeDb("magic-link request + consume", () => {
 
   it("assigns role=faculty when email is on the FACULTY_EMAILS allowlist", async () => {
     const raw = await captureEmittedToken(facultyEmail);
-    const user = await consumeMagicLink(raw);
+    const { user } = await consumeMagicLink(raw);
     expect(user.email).toBe(facultyEmail);
     expect(user.role).toBe("faculty");
+  });
+
+  it("rolls back the token consume when afterLoad throws", async () => {
+    const raw = await captureEmittedToken(studentEmail);
+    const hash = hashMagicLinkToken(raw);
+
+    await expect(
+      consumeMagicLink(raw, undefined, {
+        afterLoad: async () => {
+          throw new Error("boom: forced post-consume failure");
+        },
+      }),
+    ).rejects.toThrow(/boom/);
+
+    const [afterRollback] = await db()
+      .select()
+      .from(verificationTokens)
+      .where(eq(verificationTokens.tokenHash, hash));
+    expect(afterRollback?.consumedAt).toBeNull();
+
+    // And the token is still usable on retry.
+    const { user } = await consumeMagicLink(raw);
+    expect(user.email).toBe(studentEmail);
   });
 
   it("rejects an unknown token", async () => {

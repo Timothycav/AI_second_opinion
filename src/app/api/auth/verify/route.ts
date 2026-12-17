@@ -6,12 +6,17 @@ import {
   POST_LOGIN_REDIRECT_COOKIE,
 } from "@/lib/server/auth/constants";
 import { InvalidMagicLinkError, consumeMagicLink } from "@/lib/server/auth/magic-link";
-import { createSession, homePathForRole } from "@/lib/server/auth/session";
+import {
+  homePathForRole,
+  insertSessionRow,
+  writeSessionCookie,
+} from "@/lib/server/auth/session";
 import {
   UTM_ATTRIBUTION_COOKIE,
   parseUtmCookieValue,
   utmAttributionToRow,
 } from "@/lib/server/analytics/utm";
+import { env } from "@/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,8 +43,21 @@ export async function GET(req: NextRequest) {
     const jar = await cookies();
     const utmRaw = jar.get(UTM_ATTRIBUTION_COOKIE)?.value;
     const utm = utmAttributionToRow(parseUtmCookieValue(utmRaw));
-    const user = await consumeMagicLink(token, utm);
-    await createSession({ userId: user.id, role: user.role });
+
+    // Dev/smoke only: force a throw AFTER the token consume to prove the
+    // outer transaction rolls back and the token stays re-usable. Hard-gated
+    // on NODE_ENV so the flag is inert in production.
+    const testHooks =
+      env.NODE_ENV !== "production" &&
+      req.nextUrl.searchParams.get("_test_throw_after_consume") === "1"
+        ? { throwAfterConsume: true }
+        : undefined;
+
+    const { user, extra: session } = await consumeMagicLink(token, utm, {
+      afterLoad: (tx, user) => insertSessionRow(tx, { userId: user.id }),
+      _testHooks: testHooks,
+    });
+    await writeSessionCookie(session, { userId: user.id, role: user.role });
 
     const pending = jar.get(POST_LOGIN_REDIRECT_COOKIE)?.value;
     const target = safePostLoginTarget(pending) ?? homePathForRole(user.role);

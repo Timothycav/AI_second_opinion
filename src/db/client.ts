@@ -21,3 +21,6 @@ export function db() {
   _db = drizzle(pool);
   return _db;
 }
+
+export type DbClient = ReturnType<typeof db>;
+export type DbTx = Parameters<Parameters<DbClient["transaction"]>[0]>[0];

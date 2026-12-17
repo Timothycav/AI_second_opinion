@@ -28,6 +28,7 @@ try {
   // --- setup: seed a verification token for a brand-new student email ---
   const studentEmail = `smoke-student-${randomUUID()}@test.local`;
   const facultyEmail = `smoke-faculty-${randomUUID()}@test.local`;
+  const rollbackEmail = `smoke-rollback-${randomUUID()}@test.local`;
 
   async function seedToken(email) {
     const raw = randomBytes(32).toString("base64url");
@@ -41,7 +42,7 @@ try {
   }
 
   async function cleanup() {
-    for (const email of [studentEmail, facultyEmail]) {
+    for (const email of [studentEmail, facultyEmail, rollbackEmail]) {
       await client.query("DELETE FROM verification_tokens WHERE email = $1", [email]);
       await client.query(
         "DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email = $1)",
@@ -52,6 +53,39 @@ try {
   }
   try {
     const studentRaw = await seedToken(studentEmail);
+
+    // --- 0. (AIS-41) transactional consume: forced post-consume throw must
+    //         roll back and leave the token re-usable. Uses its own email so
+    //         cleanup doesn't disturb studentRaw seeded above. Dev/staging
+    //         only — the route hard-gates the hook on NODE_ENV !== "production".
+    {
+      const rollbackRaw = await seedToken(rollbackEmail);
+      const hash = createHash("sha256").update(rollbackRaw).digest("hex");
+
+      const r = await get(`/api/auth/verify?token=${encodeURIComponent(rollbackRaw)}&_test_throw_after_consume=1`);
+      const redirectedToInvalid = r.status === 307 && (r.headers.get("location") || "").endsWith("/login/invalid");
+
+      const { rows } = await client.query(
+        "SELECT consumed_at FROM verification_tokens WHERE token_hash = $1",
+        [hash],
+      );
+      const survived = rows.length === 1 && rows[0].consumed_at === null;
+      record(
+        "post-consume throw → token survives (consumed_at IS NULL)",
+        redirectedToInvalid && survived,
+        `redirect=${r.status}->${r.headers.get("location")} consumed_at=${rows[0]?.consumed_at}`,
+      );
+
+      // And it must still be spendable on the next click.
+      const r2 = await get(`/api/auth/verify?token=${encodeURIComponent(rollbackRaw)}`);
+      const setCookie = r2.headers.get("set-cookie") || "";
+      const gotSession = setCookie.includes("ais_session=");
+      record(
+        "re-click after rollback → successful sign-in",
+        r2.status === 307 && gotSession,
+        `${r2.status} ${r2.headers.get("location")} cookie=${gotSession}`,
+      );
+    }
 
     // --- 1. anon /student should redirect to /login ---
     {

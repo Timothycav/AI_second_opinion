@@ -4,7 +4,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { db } from "@/db/client";
+import { db, type DbClient, type DbTx } from "@/db/client";
 import { sessions, users, type UserRole } from "@/db/schema";
 import { env } from "@/env";
 
@@ -24,22 +24,41 @@ function authSecret(): string {
   return env.AUTH_SECRET;
 }
 
-export async function createSession(params: {
-  userId: string;
-  role: UserRole;
-}): Promise<SessionPayload> {
+export interface InsertedSession {
+  id: string;
+  expiresAt: Date;
+}
+
+/**
+ * DB-only session insert + last-login bump. Takes a client so it can run inside
+ * a transaction (see consumeMagicLink). Returns the row, cookie setting is the
+ * caller's job via writeSessionCookie.
+ */
+export async function insertSessionRow(
+  client: DbClient | DbTx,
+  params: { userId: string },
+): Promise<InsertedSession> {
   const expiresAt = new Date(Date.now() + SESSION_DURATION_SECONDS * 1000);
-  const [row] = await db()
+  const [row] = await client
     .insert(sessions)
     .values({ userId: params.userId, expiresAt })
     .returning({ id: sessions.id, expiresAt: sessions.expiresAt });
   if (!row) throw new Error("Failed to create session");
 
+  await client.update(users).set({ lastLoginAt: new Date() }).where(eq(users.id, params.userId));
+
+  return row;
+}
+
+export async function writeSessionCookie(
+  session: InsertedSession,
+  params: { userId: string; role: UserRole },
+): Promise<SessionPayload> {
   const payload: SessionPayload = {
-    sid: row.id,
+    sid: session.id,
     uid: params.userId,
     role: params.role,
-    exp: Math.floor(row.expiresAt.getTime() / 1000),
+    exp: Math.floor(session.expiresAt.getTime() / 1000),
   };
   const cookie = encodeSessionCookie(payload, authSecret());
 
@@ -48,15 +67,18 @@ export async function createSession(params: {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    expires: row.expiresAt,
+    expires: session.expiresAt,
   });
 
-  await db()
-    .update(users)
-    .set({ lastLoginAt: new Date() })
-    .where(eq(users.id, params.userId));
-
   return payload;
+}
+
+export async function createSession(params: {
+  userId: string;
+  role: UserRole;
+}): Promise<SessionPayload> {
+  const session = await insertSessionRow(db(), { userId: params.userId });
+  return writeSessionCookie(session, params);
 }
 
 export async function getSession(): Promise<SessionPayload | null> {
