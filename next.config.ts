@@ -15,13 +15,10 @@ const nextConfig: NextConfig = {
         destination: `https://${CANONICAL_HOST}/:path*`,
         permanent: true,
       },
-      // vercel.app URL → custom domain (works at runtime when served from that host)
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "ai-second-opinion.vercel.app" }],
-        destination: `https://${CANONICAL_HOST}/:path*`,
-        permanent: true,
-      },
+      // NOTE: vercel.app → aiso.education redirect is intentionally disabled
+      // until AIS-30 lands the domain purchase + DNS. Re-add once
+      // `aiso.education` resolves, otherwise the stable Vercel alias 308s
+      // into NXDOMAIN and the public site becomes unreachable.
     ];
   },
 };
