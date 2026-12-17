@@ -50,6 +50,13 @@
       "when": 1797624000000,
       "tag": "0006_users_utm",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797721200000,
+      "tag": "0008_inbound_emails",
+      "breakpoints": true
     }
   ]
 }

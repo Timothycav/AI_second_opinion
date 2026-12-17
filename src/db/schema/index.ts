@@ -6,3 +6,4 @@ export * from "./cases";
 export * from "./attempts";
 export * from "./courses";
 export * from "./waitlist";
+export * from "./inbound";

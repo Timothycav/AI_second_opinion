@@ -31,6 +31,28 @@ const EnvSchema = z.object({
     .string()
     .describe("Comma-separated email allowlist that gets the faculty role on first sign-in.")
     .optional(),
+  RESEND_INBOUND_SIGNING_SECRET: z
+    .string()
+    .describe(
+      "Svix-style signing secret from Resend's inbound webhook (whsec_...). " +
+        "Used to verify POSTs to /api/webhooks/resend-inbound (AIS-40).",
+    )
+    .optional(),
+  PAPERCLIP_ROUTINE_WEBHOOK_URL: z
+    .string()
+    .url()
+    .describe(
+      "Public fire URL of the CMO's inbound-reply routine trigger in Paperclip. " +
+        "Format: https://.../api/routine-triggers/public/<publicId>/fire (AIS-40).",
+    )
+    .optional(),
+  PAPERCLIP_ROUTINE_WEBHOOK_SECRET: z
+    .string()
+    .describe(
+      "HMAC-SHA256 shared secret for the Paperclip routine trigger above. " +
+        "The webhook signs each fire with it so Paperclip can verify origin (AIS-40).",
+    )
+    .optional(),
 });
 
 // Production MUST have all required values. Development can be partial so a
