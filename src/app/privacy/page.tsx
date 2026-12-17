@@ -35,9 +35,9 @@ export default function PrivacyPage() {
               students. Contact:{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:privacy@aisecondopinion.com"
+                href="mailto:privacy@myai2ndopinion.com"
               >
-                privacy@aisecondopinion.com
+                privacy@myai2ndopinion.com
               </a>
               .
             </p>
@@ -116,9 +116,9 @@ export default function PrivacyPage() {
               request, contact us at{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:privacy@aisecondopinion.com"
+                href="mailto:privacy@myai2ndopinion.com"
               >
-                privacy@aisecondopinion.com
+                privacy@myai2ndopinion.com
               </a>
               .
             </p>
@@ -131,9 +131,9 @@ export default function PrivacyPage() {
               request deletion at any time by emailing{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:privacy@aisecondopinion.com"
+                href="mailto:privacy@myai2ndopinion.com"
               >
-                privacy@aisecondopinion.com
+                privacy@myai2ndopinion.com
               </a>
               ; we will delete your account data within 30 days.
             </p>
@@ -157,9 +157,9 @@ export default function PrivacyPage() {
               data by emailing{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:privacy@aisecondopinion.com"
+                href="mailto:privacy@myai2ndopinion.com"
               >
-                privacy@aisecondopinion.com
+                privacy@myai2ndopinion.com
               </a>
               .
             </p>
@@ -178,9 +178,9 @@ export default function PrivacyPage() {
             <p>
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:privacy@aisecondopinion.com"
+                href="mailto:privacy@myai2ndopinion.com"
               >
-                privacy@aisecondopinion.com
+                privacy@myai2ndopinion.com
               </a>
             </p>
           </section>

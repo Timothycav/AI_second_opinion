@@ -6,7 +6,7 @@ author: "AI Second Opinion team"
 published: "2026-12-17"
 updated: "2026-12-17"
 tags: ["internal", "verification"]
-canonical: "https://aisecondopinion.com/learn/test"
+canonical: "https://www.myai2ndopinion.com/learn/test"
 ---
 
 This file exists so the `/learn` surface has something to render in CI and

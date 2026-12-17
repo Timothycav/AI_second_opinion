@@ -33,7 +33,7 @@ export async function sendWaitlistConfirmationEmail(
     "Fictional cases for education only. Not for clinical use.",
   ].join("\n");
 
-  const from = env.EMAIL_FROM ?? "waitlist@ai-second-opinion.vercel.app";
+  const from = env.EMAIL_FROM ?? "waitlist@myai2ndopinion.com";
 
   if (!env.RESEND_API_KEY) {
     console.info(

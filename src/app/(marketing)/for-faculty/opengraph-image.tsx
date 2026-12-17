@@ -100,7 +100,7 @@ export default function OpenGraphImage() {
           <div style={{ display: "flex" }}>
             Detection rate · Over-reliance · Justification score
           </div>
-          <div style={{ display: "flex" }}>aisecondopinion.com</div>
+          <div style={{ display: "flex" }}>myai2ndopinion.com</div>
         </div>
       </div>
     ),

@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const CANONICAL_HOST = "aiso.education";
+const CANONICAL_HOST = "www.myai2ndopinion.com";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -8,17 +8,14 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   async redirects() {
     return [
-      // www → apex
+      // Stable Vercel alias → canonical production host.
+      // Apex → www is handled by Vercel's domain config (apex 308 → www).
       {
         source: "/:path*",
-        has: [{ type: "host", value: `www.${CANONICAL_HOST}` }],
+        has: [{ type: "host", value: "ai-second-opinion.vercel.app" }],
         destination: `https://${CANONICAL_HOST}/:path*`,
         permanent: true,
       },
-      // NOTE: vercel.app → aiso.education redirect is intentionally disabled
-      // until AIS-30 lands the domain purchase + DNS. Re-add once
-      // `aiso.education` resolves, otherwise the stable Vercel alias 308s
-      // into NXDOMAIN and the public site becomes unreachable.
     ];
   },
 };

@@ -21,10 +21,10 @@ export function PublicFooter() {
             Terms
           </Link>
           <a
-            href="mailto:support@aisecondopinion.com"
+            href="mailto:support@myai2ndopinion.com"
             className="hover:text-ink-800"
           >
-            support@aisecondopinion.com
+            support@myai2ndopinion.com
           </a>
         </nav>
       </div>

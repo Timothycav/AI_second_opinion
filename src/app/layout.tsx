@@ -19,7 +19,7 @@ const sourceSerif = Source_Serif_4({
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.AUTH_URL ||
-  "https://ai-second-opinion.vercel.app";
+  "https://www.myai2ndopinion.com";
 
 const defaultDescription =
   "Train health-professions students to evaluate AI-generated clinical recommendations. Calibrated AI trust, measured.";

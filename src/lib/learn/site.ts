@@ -4,4 +4,4 @@
  * deploys will still render but their sitemap/canonical tags point at prod,
  * which is the SEO behavior we want.
  */
-export const SITE_URL = "https://aiso.education";
+export const SITE_URL = "https://www.myai2ndopinion.com";

@@ -119,9 +119,9 @@ export default function TermsPage() {
               You can delete your account at any time by emailing{" "}
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:support@aisecondopinion.com"
+                href="mailto:support@myai2ndopinion.com"
               >
-                support@aisecondopinion.com
+                support@myai2ndopinion.com
               </a>
               .
             </p>
@@ -145,9 +145,9 @@ export default function TermsPage() {
             <p>
               <a
                 className="font-medium text-brand-700 hover:text-brand-800"
-                href="mailto:support@aisecondopinion.com"
+                href="mailto:support@myai2ndopinion.com"
               >
-                support@aisecondopinion.com
+                support@myai2ndopinion.com
               </a>
             </p>
           </section>

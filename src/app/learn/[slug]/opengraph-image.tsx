@@ -105,7 +105,7 @@ export default async function OpenGraphImage({ params }: Props) {
             color: "#94a3b8",
           }}
         >
-          aisecondopinion.com
+          myai2ndopinion.com
         </div>
       </div>
     ),
