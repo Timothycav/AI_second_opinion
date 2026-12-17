@@ -19,6 +19,12 @@ export const users = pgTable(
     name: text("name"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    utmSource: text("utm_source"),
+    utmMedium: text("utm_medium"),
+    utmCampaign: text("utm_campaign"),
+    utmContent: text("utm_content"),
+    utmTerm: text("utm_term"),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).defaultNow(),
   },
   (t) => ({
     // Emails are stored lowercase (normalized at the application boundary).

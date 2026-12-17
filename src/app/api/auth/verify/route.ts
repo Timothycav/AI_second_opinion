@@ -7,6 +7,11 @@ import {
 } from "@/lib/server/auth/constants";
 import { InvalidMagicLinkError, consumeMagicLink } from "@/lib/server/auth/magic-link";
 import { createSession, homePathForRole } from "@/lib/server/auth/session";
+import {
+  UTM_ATTRIBUTION_COOKIE,
+  parseUtmCookieValue,
+  utmAttributionToRow,
+} from "@/lib/server/analytics/utm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,10 +35,12 @@ export async function GET(req: NextRequest) {
   if (!token) return NextResponse.redirect(new URL(LOGIN_INVALID_PATH, req.url));
 
   try {
-    const user = await consumeMagicLink(token);
+    const jar = await cookies();
+    const utmRaw = jar.get(UTM_ATTRIBUTION_COOKIE)?.value;
+    const utm = utmAttributionToRow(parseUtmCookieValue(utmRaw));
+    const user = await consumeMagicLink(token, utm);
     await createSession({ userId: user.id, role: user.role });
 
-    const jar = await cookies();
     const pending = jar.get(POST_LOGIN_REDIRECT_COOKIE)?.value;
     const target = safePostLoginTarget(pending) ?? homePathForRole(user.role);
     if (pending) {

@@ -11,6 +11,7 @@ import { recordAndEnforceMagicLinkRateLimit } from "./rate-limit";
 import { normalizeEmail, roleForEmail } from "./roles";
 import { generateMagicLinkToken, hashMagicLinkToken } from "./tokens";
 import { sendMagicLinkEmail } from "../email/mailer";
+import { type UtmRow } from "../analytics/utm";
 
 export class InvalidMagicLinkError extends Error {
   constructor(public readonly reason: "unknown" | "expired" | "consumed") {
@@ -40,7 +41,10 @@ export async function requestMagicLink(params: {
   await sendMagicLinkEmail({ to: email, url: url.toString() });
 }
 
-export async function consumeMagicLink(rawToken: string): Promise<User> {
+export async function consumeMagicLink(
+  rawToken: string,
+  utm?: UtmRow,
+): Promise<User> {
   const hash = hashMagicLinkToken(rawToken);
   const now = new Date();
 
@@ -83,7 +87,10 @@ export async function consumeMagicLink(rawToken: string): Promise<User> {
     return existing;
   }
 
-  const [created] = await client.insert(users).values({ email, role }).returning();
+  const [created] = await client
+    .insert(users)
+    .values({ email, role, ...utm })
+    .returning();
   if (!created) throw new Error("Failed to create user");
   return created;
 }
