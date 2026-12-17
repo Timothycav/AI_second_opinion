@@ -24,7 +24,7 @@ export async function sendWaitlistConfirmationEmail(
     "Here's what to expect:",
     "  - Spring 2027: pilot at a US nursing program.",
     "  - Summer 2027: faculty previews open.",
-    "  - Fall 2027: paid access tiers.",
+    "  - Fall 2027: self-serve student access opens.",
     "",
     "Reply to this email if you want to talk. A real person reads replies.",
     "",
