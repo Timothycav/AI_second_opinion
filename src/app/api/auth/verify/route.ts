@@ -53,14 +53,22 @@ export async function GET(req: NextRequest) {
         ? { throwAfterConsume: true }
         : undefined;
 
+    // If the user is landing via a faculty-issued course invite, provision
+    // them as a student even if their email is .edu — otherwise AIS-56's
+    // .edu-default-to-faculty rule would bounce them off /join with a
+    // "wrong account" screen. Ignored for existing users.
+    const pending = jar.get(POST_LOGIN_REDIRECT_COOKIE)?.value;
+    const safeTarget = safePostLoginTarget(pending);
+    const roleOverride = safeTarget?.startsWith("/join/") ? "student" : undefined;
+
     const { user, extra: session } = await consumeMagicLink(token, utm, {
       afterLoad: (tx, user) => insertSessionRow(tx, { userId: user.id }),
+      roleOverride,
       _testHooks: testHooks,
     });
     await writeSessionCookie(session, { userId: user.id, role: user.role });
 
-    const pending = jar.get(POST_LOGIN_REDIRECT_COOKIE)?.value;
-    const target = safePostLoginTarget(pending) ?? homePathForRole(user.role);
+    const target = safeTarget ?? homePathForRole(user.role);
     if (pending) {
       jar.set(POST_LOGIN_REDIRECT_COOKIE, "", { path: "/", maxAge: 0 });
     }

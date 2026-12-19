@@ -107,11 +107,11 @@ Scoring: accuracy of error identification (using the FAB/OUT/BIAS/POP/MISS/ANCH 
 
 A policy brief assignment fits sub-competency 8.5 well: students select an AI tool their setting uses or is considering, produce a one-page institutional risk/benefit analysis, and present it to a simulated governance panel. This integrates AI literacy with leadership and policy competencies from Domain 10.
 
-## Connect with the Faculty Preview
+## Get Started
 
-If you're building AI-literacy content into a nursing curriculum and would like a structured case-based tool for measuring student calibration, join the AI Second Opinion faculty preview waitlist. **Spring 2027 pilot now underway at a US nursing program.**
+If you're building AI-literacy content into a nursing curriculum and would like a structured case-based tool for measuring student calibration, sign in with your .edu email and spin up a course today. **Spring 2027 pilot now underway at a US nursing program.**
 
-[Join the faculty preview →](/for-faculty?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials)
+[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials)
 
 ## References
 

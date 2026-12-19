@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, isNull } from "drizzle-orm";
 
 import { db, type DbTx } from "@/db/client";
-import { users, verificationTokens, type User } from "@/db/schema";
+import { users, verificationTokens, type User, type UserRole } from "@/db/schema";
 import { env } from "@/env";
 
 import { MAGIC_LINK_TOKEN_TTL_SECONDS } from "./constants";
@@ -26,6 +26,12 @@ export interface ConsumeMagicLinkOptions<R> {
    * that's the whole point, so a downstream failure doesn't spend the token.
    */
   afterLoad?: (tx: DbTx, user: User) => Promise<R>;
+  /**
+   * Overrides the role assigned at user creation. Used by the verify route when
+   * the session is landing on a /join/<code> invite so a .edu-email student is
+   * not auto-provisioned as faculty. Ignored for existing users.
+   */
+  roleOverride?: UserRole;
   /**
    * Development-only hook so the smoke suite can force a throw inside the
    * transaction and assert the token survives. Guarded by env in the caller.
@@ -91,7 +97,7 @@ export async function consumeMagicLink<R = undefined>(
     }
 
     const email = row.email;
-    const role = roleForEmail(email);
+    const role: UserRole = options?.roleOverride ?? roleForEmail(email);
 
     let user: User;
     const [existing] = await tx.select().from(users).where(eq(users.email, email)).limit(1);

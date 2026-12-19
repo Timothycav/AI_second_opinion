@@ -95,11 +95,11 @@ Miscalibration in the other direction — high confidence on erroneous outputs �
 
 The metrics above measure calibrated behavior in controlled simulation contexts. Generalizing from simulation to real clinical practice requires caution: clinical environments involve time pressure, task interruption, and cognitive load that differ from classroom exercises. These measures are useful for training and formative assessment. They are not validated as predictors of real-world clinical performance without further study — a gap in the literature that future research should address.
 
-## Connect with the Faculty Preview
+## Get Started
 
-If you're building AI-literacy curriculum and would like a structured tool that embeds seeded-error challenges and over-reliance metrics into a case-based workflow, join the AI Second Opinion faculty preview waitlist. **Spring 2027 pilot now underway at a US nursing program.**
+If you're building AI-literacy curriculum and would like a structured tool that embeds seeded-error challenges and over-reliance metrics into a case-based workflow, sign in with your .edu email and spin up a course today. **Spring 2027 pilot now underway at a US nursing program.**
 
-[Join the faculty preview →](/for-faculty?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning)
+[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning)
 
 ## References
 

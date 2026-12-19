@@ -82,9 +82,8 @@ export default function PrivacyPage() {
                 de-identified before export).
               </li>
               <li>
-                To send you service email (confirmations, magic-link sign-ins,
-                waitlist updates). We will not send you marketing email you
-                didn&apos;t ask for.
+                To send you service email (confirmations, magic-link sign-ins).
+                We will not send you marketing email you didn&apos;t ask for.
               </li>
             </ul>
           </section>

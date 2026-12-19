@@ -33,11 +33,11 @@ export default function HomePage() {
           decide, and justify their reasoning. You see the pattern.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link href="/for-faculty" className="btn btn-primary">
-            Faculty — request preview access
+          <Link href="/login" className="btn btn-primary">
+            Faculty — sign in with your .edu email
           </Link>
-          <Link href="/login" className="btn btn-secondary">
-            Students — sign in
+          <Link href="/for-faculty" className="btn btn-secondary">
+            See how it works
           </Link>
         </div>
       </section>
@@ -71,18 +71,16 @@ export default function HomePage() {
       <section className="mt-12 flex flex-col gap-3 rounded-lg border border-ink-200 bg-ink-50 p-5 sm:p-6">
         <p className="eyebrow">What to expect</p>
         <h2 className="font-serif text-xl font-semibold text-ink-900">
-          Pilot in Spring 2027. Faculty previews open Summer 2027.
+          Open to faculty now. Spring 2027 classroom pilot underway.
         </h2>
         <p className="prose-reading text-[14px] leading-6">
-          We&apos;re running our first classroom pilot at a US nursing program.
-          Faculty can join the preview waitlist for Summer–Fall 2027 courses.
+          Any faculty member at an accredited health-professions program can
+          sign in with a .edu email and start building a course today. Students
+          join through a course invite from their instructor.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link
-            href="/waitlist?role=faculty"
-            className="btn btn-primary"
-          >
-            Join the faculty preview waitlist
+          <Link href="/login" className="btn btn-primary">
+            Get started — sign in
           </Link>
           <Link href="/for-students" className="btn btn-ghost">
             Student? See how it works →

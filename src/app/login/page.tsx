@@ -74,7 +74,8 @@ export default async function LoginPage({
       </div>
 
       <p className="text-center text-xs text-ink-500">
-        Faculty? Use your institutional email — your admin can upgrade your role.
+        Faculty at an accredited program can sign in directly with a .edu
+        email. Students join through a course invite link from their instructor.
       </p>
     </main>
   );

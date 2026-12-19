@@ -16,6 +16,9 @@ export async function GET() {
 
   const client = db();
 
+  // Waitlist stats are kept so historical data remains queryable even though
+  // the signup form is retired (AIS-56). Expect this to flatline after the
+  // transition week.
   const waitlistResult = await client.execute(sql`
     SELECT
       COUNT(*)::int AS total,
@@ -27,6 +30,15 @@ export async function GET() {
       )::int AS edu_pct
     FROM waitlist_signups
     WHERE created_at >= now() - interval '7 days'
+  `);
+
+  const magicLinkRequestedResult = await client.execute(sql`
+    SELECT
+      COUNT(*)::int AS total,
+      COUNT(DISTINCT email)::int AS unique_emails,
+      COUNT(DISTINCT email) FILTER (WHERE email ILIKE '%.edu')::int AS unique_edu_emails
+    FROM magic_link_requests
+    WHERE requested_at >= now() - interval '7 days'
   `);
 
   const signupResult = await client.execute(sql`
@@ -45,16 +57,22 @@ export async function GET() {
   `);
 
   const waitlistStats = waitlistResult.rows[0] as Record<string, unknown> | undefined;
+  const magicLinkStats = magicLinkRequestedResult.rows[0] as Record<string, unknown> | undefined;
   const signupStats = signupResult.rows[0] as Record<string, unknown> | undefined;
 
   return NextResponse.json({
-    waitlist: {
+    magic_link_requested: {
+      total: magicLinkStats?.total ?? 0,
+      unique_emails: magicLinkStats?.unique_emails ?? 0,
+      unique_edu_emails: magicLinkStats?.unique_edu_emails ?? 0,
+    },
+    signups_via_magic_link: signupStats?.count ?? 0,
+    waitlist_legacy: {
       total: waitlistStats?.total ?? 0,
       faculty: waitlistStats?.faculty ?? 0,
       student: waitlistStats?.student ?? 0,
       edu_pct: waitlistStats?.edu_pct ?? 0,
     },
-    signups_via_magic_link: signupStats?.count ?? 0,
     by_utm_source: utmRows.rows as unknown as Array<{ source: string; count: number }>,
   });
 }

@@ -10,14 +10,17 @@ const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posth
 // Paths where PostHog may fire a pageview. Authenticated surfaces
 // (/faculty, /student) and auth-handling surfaces that may carry tokens or
 // course codes in the URL (/login, /join) are excluded so no identifiable
-// params ever reach the analytics vendor.
+// params ever reach the analytics vendor. `/login/sent` is intentionally
+// included — it is the post-submit landing with no query params, and it
+// is the primary funnel conversion (magic-link requested) now that the
+// waitlist is retired (AIS-56).
 const MARKETING_PREFIXES = [
   "/for-faculty",
   "/for-students",
-  "/waitlist",
   "/learn",
   "/privacy",
   "/terms",
+  "/login/sent",
 ];
 
 function isMarketingPath(path: string | null): boolean {

@@ -113,11 +113,11 @@ The term "AI literacy" in nursing education tends to cluster around definition-l
 
 Calibrated trust requires students to *apply* that knowledge under time pressure, in a specific care context, with real uncertainty about the AI's reliability. That is a clinical reasoning skill, and it needs to be taught with clinical reasoning methods — cases, deliberate practice, feedback on process, not just lectures on how transformers work.
 
-## Connect with the Faculty Preview
+## Get Started
 
-If you'd like a structured way to measure calibrated AI trust with your students, join the AI Second Opinion faculty preview waitlist. **Spring 2027 pilot now underway at a US nursing program.**
+If you'd like a structured way to measure calibrated AI trust with your students, sign in with your .edu email and spin up a course today. **Spring 2027 pilot now underway at a US nursing program.**
 
-[Join the faculty preview →](/for-faculty?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty)
+[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty)
 
 ## References
 

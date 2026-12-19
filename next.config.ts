@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         destination: `https://${CANONICAL_HOST}/:path*`,
         permanent: true,
       },
+      // AIS-56: waitlist is retired for the pilot — faculty can self-serve
+      // sign in directly. Old links (press, outreach cadence, UTM campaigns)
+      // keep working via 301.
+      { source: "/waitlist", destination: "/login", permanent: true },
+      { source: "/waitlist/thanks", destination: "/login", permanent: true },
+      { source: "/waitlist/:path*", destination: "/login", permanent: true },
     ];
   },
 };

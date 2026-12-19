@@ -74,18 +74,18 @@ export default function ForFacultyPage() {
       </section>
 
       <section className="mt-12 flex flex-col gap-3 rounded-lg border border-ink-200 bg-ink-50 p-5 sm:p-6">
-        <p className="eyebrow">Pilot &amp; preview timeline</p>
+        <p className="eyebrow">Get started</p>
         <h2 className="font-serif text-xl font-semibold text-ink-900">
-          Spring 2027 pilot. Faculty previews open Summer 2027.
+          Open to faculty now.
         </h2>
         <p className="prose-reading text-[14px] leading-6">
-          We&apos;re running our first classroom pilot at a US nursing program
-          in Spring 2027. We&apos;re building a faculty preview waitlist for
-          Summer–Fall 2027 courses.
+          Sign in with your .edu email — we&apos;ll provision a faculty
+          account on first login. Create a course, assign a case set, and
+          share the invite link with your students. No approval queue.
         </p>
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link href="/waitlist?role=faculty" className="btn btn-primary">
-            Join the faculty preview waitlist
+          <Link href="/login" className="btn btn-primary">
+            Sign in with your .edu email
           </Link>
         </div>
       </section>

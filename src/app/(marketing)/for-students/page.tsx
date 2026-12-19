@@ -30,26 +30,21 @@ export default function ForStudentsPage() {
         <article className="card flex flex-col gap-3">
           <h2 className="section-title">In a course?</h2>
           <p className="prose-reading text-[14px] leading-6">
-            If your instructor has set you up with a course, sign in with your
-            .edu email to access your assigned cases.
+            Open the course invite link your instructor sent you. We&apos;ll
+            email you a one-time sign-in link — no password.
           </p>
           <div className="pt-1">
             <Link href="/login" className="btn btn-primary">
-              Sign in with your .edu email
+              Sign in
             </Link>
           </div>
         </article>
         <article className="card flex flex-col gap-3">
           <h2 className="section-title">Want to practice on your own?</h2>
           <p className="prose-reading text-[14px] leading-6">
-            Self-serve student access opens Summer 2027. Join the waitlist and
-            we&apos;ll email you when it&apos;s ready.
+            Self-serve student access is on our roadmap. For now, you&apos;ll
+            need an invite link from a participating instructor.
           </p>
-          <div className="pt-1">
-            <Link href="/waitlist?role=student" className="btn btn-secondary">
-              Join the student waitlist
-            </Link>
-          </div>
         </article>
       </section>
 
