@@ -13,7 +13,10 @@ export function PublicFooter() {
         <p className="max-w-md">
           Fictional cases for education only. Not for clinical use.
         </p>
-        <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <nav aria-label="Site" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link href="/learn" className="hover:text-ink-800">
+            Learn
+          </Link>
           <Link href="/privacy" className="hover:text-ink-800">
             Privacy
           </Link>

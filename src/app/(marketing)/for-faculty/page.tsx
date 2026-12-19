@@ -99,6 +99,36 @@ export default function ForFacultyPage() {
         </p>
       </section>
 
+      <section className="mt-10">
+        <h2 className="section-title mb-3">Further reading</h2>
+        <ul className="flex flex-col gap-2 text-[14px] leading-6">
+          <li>
+            <Link
+              href="/learn/teaching-calibrated-ai-trust-nursing-faculty"
+              className="underline hover:text-ink-800"
+            >
+              Teaching Calibrated AI Trust: A Framework for Nursing Faculty
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/learn/mapping-ai-literacy-aacn-essentials"
+              className="underline hover:text-ink-800"
+            >
+              Mapping AI Literacy to AACN Essentials
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/learn/over-reliance-ai-clinical-reasoning"
+              className="underline hover:text-ink-800"
+            >
+              What Over-Reliance on AI Looks Like in Clinical Reasoning
+            </Link>
+          </li>
+        </ul>
+      </section>
+
       <p className="mt-6 text-xs text-ink-500">
         Student data is treated as an education record. Student names and emails
         are never sent to the LLM. Case content is fictional. See our{" "}
