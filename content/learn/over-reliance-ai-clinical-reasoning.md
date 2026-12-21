@@ -99,6 +99,8 @@ The metrics above measure calibrated behavior in controlled simulation contexts.
 
 If you're building AI-literacy curriculum and would like a structured tool that embeds seeded-error challenges and over-reliance metrics into a case-based workflow, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning) and spin up a course today.
 
+[Start your course →](/login?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning)
+
 ## References
 
 - Cummings, M. L. (2004). Automation bias in intelligent time critical decision support systems. *IEEE Technology and Society Magazine*, 23(3), 29–35. https://doi.org/10.1109/MTAS.2004.1337888

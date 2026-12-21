@@ -117,6 +117,8 @@ Calibrated trust requires students to *apply* that knowledge under time pressure
 
 If you'd like a structured way to measure calibrated AI trust with your students, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty) and spin up a course today.
 
+[Start your course →](/login?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty)
+
 ## References
 
 - Gaube, S., Suresh, H., Raue, M., Merritt, A., Berkowitz, S. J., Lermer, E., Coughlin, J. F., Ghassemi, M., Sattler, N., & Dressel, J. (2021). Do as AI say: susceptibility in deployment of clinical decision-aids. *npj Digital Medicine*, 4(1), 31. https://doi.org/10.1038/s41746-021-00385-9

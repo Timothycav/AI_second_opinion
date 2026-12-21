@@ -215,4 +215,19 @@
   .prose-reading {
     @apply max-w-prose text-[15px] leading-7 text-ink-800;
   }
+
+  /* ------- Learn article prose (rendered from markdown) ------- */
+  .learn-prose a {
+    @apply font-medium text-brand-700 underline decoration-brand-300 decoration-2 underline-offset-2
+      transition hover:text-brand-900 hover:decoration-brand-700;
+  }
+  .learn-prose a:visited {
+    @apply text-brand-800;
+  }
+  /* A paragraph that is only a link (no surrounding text) renders as a CTA button. */
+  .learn-prose p.cta-button > a {
+    @apply mt-2 inline-flex items-center gap-1 rounded-md bg-brand-700 px-4 py-2 text-sm font-semibold
+      text-white no-underline decoration-transparent shadow-sm transition hover:bg-brand-800
+      hover:text-white hover:decoration-transparent;
+  }
 }

@@ -111,6 +111,8 @@ A policy brief assignment fits sub-competency 8.5 well: students select an AI to
 
 If you're building AI-literacy content into a nursing curriculum and would like a structured case-based tool for measuring student calibration, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials) and spin up a course today.
 
+[Start your course →](/login?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials)
+
 ## References
 
 - American Association of Colleges of Nursing. (2021). *The essentials: Core competencies for professional nursing education*. https://www.aacnnursing.org/Portals/42/AcademicNursing/pdf/Essentials-2021.pdf
