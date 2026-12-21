@@ -115,9 +115,7 @@ Calibrated trust requires students to *apply* that knowledge under time pressure
 
 ## Get Started
 
-If you'd like a structured way to measure calibrated AI trust with your students, sign in with your .edu email and spin up a course today.
-
-[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty)
+If you'd like a structured way to measure calibrated AI trust with your students, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=teaching-calibrated-ai-trust-nursing-faculty) and spin up a course today.
 
 ## References
 

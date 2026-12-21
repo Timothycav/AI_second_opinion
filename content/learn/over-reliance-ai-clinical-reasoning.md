@@ -97,9 +97,7 @@ The metrics above measure calibrated behavior in controlled simulation contexts.
 
 ## Get Started
 
-If you're building AI-literacy curriculum and would like a structured tool that embeds seeded-error challenges and over-reliance metrics into a case-based workflow, sign in with your .edu email and spin up a course today.
-
-[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning)
+If you're building AI-literacy curriculum and would like a structured tool that embeds seeded-error challenges and over-reliance metrics into a case-based workflow, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=over-reliance-ai-clinical-reasoning) and spin up a course today.
 
 ## References
 

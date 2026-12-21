@@ -109,9 +109,7 @@ A policy brief assignment fits sub-competency 8.5 well: students select an AI to
 
 ## Get Started
 
-If you're building AI-literacy content into a nursing curriculum and would like a structured case-based tool for measuring student calibration, sign in with your .edu email and spin up a course today.
-
-[Sign in with your .edu email →](/login?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials)
+If you're building AI-literacy content into a nursing curriculum and would like a structured case-based tool for measuring student calibration, [sign in with your .edu email](/login?utm_source=learn&utm_campaign=mapping-ai-literacy-aacn-essentials) and spin up a course today.
 
 ## References
 
