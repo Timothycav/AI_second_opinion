@@ -45,6 +45,34 @@ const EmailReceivedBody = z.object({
   }),
 });
 
+// AIS-76: Only fire the CMO routine when an inbound email is addressed to one
+// of our actual reply mailboxes. Everything else (DMARC aggregate reports,
+// postmaster bounces, etc.) is still archived to `inbound_emails` for audit
+// but does not wake an agent. Extend this list when we add new send-from
+// addresses (e.g. `student@` for lifecycle emails).
+const REPLY_ADDRESSES: ReadonlySet<string> = new Set([
+  "replies@myai2ndopinion.com",
+  "noreply@myai2ndopinion.com",
+]);
+
+function extractEmail(addr: string): string {
+  // Resend normally delivers bare addresses, but defend against
+  // "Full Name <user@host>" forms.
+  const m = addr.match(/<([^>]+)>/);
+  return (m ? m[1]! : addr).trim().toLowerCase();
+}
+
+function hasReplyRecipient(
+  to: readonly string[],
+  cc: readonly string[],
+  bcc: readonly string[],
+): boolean {
+  for (const addr of [...to, ...cc, ...bcc]) {
+    if (REPLY_ADDRESSES.has(extractEmail(addr))) return true;
+  }
+  return false;
+}
+
 function headerLookup(req: NextRequest) {
   return (name: string) => req.headers.get(name);
 }
@@ -148,6 +176,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, raceDuplicate: true }, { status: 200 });
   }
   const rowId = inserted[0]!.id;
+
+  // AIS-76: Allow-list — only wake the CMO when a real reply mailbox is a
+  // recipient. Admin/transactional traffic (DMARC, postmaster, bounces) is
+  // archived above but short-circuits here. Mark `forwardedAt` so a future
+  // drain job won't retry.
+  if (!hasReplyRecipient(data.to, data.cc, data.bcc)) {
+    const allRecipients = [...data.to, ...data.cc, ...data.bcc].join(", ");
+    await db()
+      .update(inboundEmails)
+      .set({
+        forwardedAt: new Date(),
+        forwardError: `skipped: no reply-mailbox recipient (${allRecipients})`,
+      })
+      .where(eq(inboundEmails.id, rowId));
+    return NextResponse.json(
+      { ok: true, id: rowId, skipped: "non-reply-recipient" },
+      { status: 200 },
+    );
+  }
 
   // 6. Fire the Paperclip routine so CMO wakes with this reply.
   const fire = await firePaperclipRoutine({
