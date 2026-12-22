@@ -11,7 +11,7 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-white">
       <header className="appbar">
         <div className="appbar-inner">
-          <Link href="/learn" className="appbar-brand" aria-label="AI Second Opinion — Learn">
+          <Link href="/" className="appbar-brand" aria-label="AI Second Opinion — home">
             <span className="appbar-brand-mark" aria-hidden="true">
               AI
             </span>
