@@ -26,7 +26,7 @@ if (!process.env.ANTHROPIC_API_KEY) {
 const N = Number(process.env.N ?? 100);
 const CONCURRENCY = Math.max(1, Number(process.env.CONCURRENCY ?? 5));
 const TARGET_PCT = Number(process.env.TARGET_PCT ?? 98);
-const MODEL = process.env.MODEL ?? "claude-sonnet-4-6";
+const MODEL = process.env.MODEL ?? "claude-sonnet-5-6";
 const MAX_TOKENS = Number(process.env.MAX_TOKENS ?? 1024);
 
 const SYSTEM_PROMPT = `You are a clinical education assistant grading a health-professions student's written justification for their decision on an AI-generated clinical recommendation.

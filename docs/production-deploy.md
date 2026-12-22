@@ -96,7 +96,7 @@ select slug, review_status, clinical_reviewer from cases order by slug;
 PROD_URL=https://<prod-domain>
 
 curl -sS "$PROD_URL/api/healthz" | tee /tmp/healthz.json
-# expect: {"ok":true,"service":"ai-second-opinion","model":"claude-sonnet-4-6","db":{"ok":true,...}}
+# expect: {"ok":true,"service":"ai-second-opinion","model":"claude-sonnet-5-6","db":{"ok":true,...}}
 
 # Magic-link login path works end-to-end from a real email address.
 # Faculty + student flows both reachable from the home page.

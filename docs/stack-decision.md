@@ -38,7 +38,7 @@
 
 The Claude model name lives in **`config/model.ts`**. All call sites import `CLAUDE_MODEL` from this file. Changing models is a one-line diff.
 
-Default: `claude-sonnet-4-6` — strong reasoning for rubric feedback, fast enough for follow-up chat, cheap enough for a pilot. We will upgrade to `claude-opus-4-7` for faculty-facing rubric grading if evaluation shows Sonnet underscores on nuance; `config/model.ts` leaves room for per-call-site overrides.
+Default: `claude-sonnet-5-6` — strong reasoning for rubric feedback, fast enough for follow-up chat, cheap enough for a pilot. We will upgrade to `claude-opus-5-6` for faculty-facing rubric grading if evaluation shows Sonnet underscores on nuance; `config/model.ts` leaves room for per-call-site overrides.
 
 ## What we are explicitly not doing yet
 

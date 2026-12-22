@@ -6,7 +6,7 @@
  * site (e.g. opus for a nuanced grading pass), add a named export below and
  * justify it in docs/stack-decision.md.
  */
-export const CLAUDE_MODEL = "claude-sonnet-4-6";
+export const CLAUDE_MODEL = "claude-sonnet-5-6";
 
 /**
  * Max tokens returned by Claude in a single response. Tunable per call site

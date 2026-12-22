@@ -11,7 +11,7 @@ The automated half of coverage lives in `src/acceptance-matrix.test.ts` — a gr
 - [ ] Production env vars set on Vercel (`DATABASE_URL`, `ANTHROPIC_API_KEY`, `AUTH_SECRET`, `AUTH_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `FACULTY_EMAILS`). See `docs/production-deploy.md`.
 - [ ] Neon production branch created; PITR enabled.
 - [ ] 7 seed cases loaded into production and marked `review_status: published` after Timothy Cavinder sign-off.
-- [ ] `/api/healthz` returns 200 with `model: claude-sonnet-4-6` and `db: ok`.
+- [ ] `/api/healthz` returns 200 with `model: claude-sonnet-5-6` and `db: ok`.
 - [ ] Prod URL loads the home page in under 3 seconds on cold cache.
 
 ---

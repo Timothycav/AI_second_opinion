@@ -26,7 +26,7 @@
 
 ## Smoke test after deploy
 
-1. `curl https://<staging-domain>/api/healthz` → returns `{"ok":true,"service":"ai-second-opinion","model":"claude-sonnet-4-6",...}`.
+1. `curl https://<staging-domain>/api/healthz` → returns `{"ok":true,"service":"ai-second-opinion","model":"claude-sonnet-5-6",...}`.
 2. Hit the home page in a browser. Verify the amber "Fictional cases for education only" banner renders.
 3. If GitHub is linked: confirm the preview deploy URL is attached to the PR check. Otherwise skip.
 
