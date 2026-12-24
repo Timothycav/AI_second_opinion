@@ -3,6 +3,7 @@ import { Inter, Source_Serif_4 } from "next/font/google";
 
 import "./globals.css";
 import { Analytics } from "./_components/Analytics";
+import { VercelAnalytics } from "./_components/VercelAnalytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
       <body className="min-h-screen bg-ink-50 text-ink-900 antialiased">
         <Analytics />
+        <VercelAnalytics />
         <div className="edu-banner">
           Fictional cases for education only. Not for clinical use.
         </div>
