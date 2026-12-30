@@ -19,6 +19,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    {
+      url: `${SITE_URL}/taxonomy`,
+      changeFrequency: "yearly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/about`,
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
   ];
 
   const articleEntries: MetadataRoute.Sitemap = articles.map(({ frontmatter }) => ({

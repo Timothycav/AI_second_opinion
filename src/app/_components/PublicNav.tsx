@@ -6,6 +6,8 @@ const LINKS: NavLink[] = [
   { href: "/for-faculty", label: "For faculty" },
   { href: "/for-students", label: "For students" },
   { href: "/learn", label: "Learn" },
+  { href: "/taxonomy", label: "Taxonomy" },
+  { href: "/about", label: "About" },
 ];
 
 export function PublicNav({ active }: { active?: string }) {

@@ -92,6 +92,7 @@ export const CaseInput = z.object({
   author: z.string().trim().min(1),
   clinical_reviewer: z.string().trim().min(1).optional().nullable(),
   review_status: CaseReviewStatus.default("draft"),
+  taxonomy_version: z.string().trim().min(1).default("1.0"),
 });
 export type CaseInput = z.infer<typeof CaseInput>;
 

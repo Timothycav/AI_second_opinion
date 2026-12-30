@@ -50,6 +50,7 @@ export type CaseDraft = {
   author: string;
   clinical_reviewer: string;
   review_status: CaseReviewStatus;
+  taxonomy_version: string;
 };
 
 function recordToRows(record: Record<string, unknown>): KeyValueRow[] {
@@ -95,6 +96,7 @@ export function makeEmptyDraft(): CaseDraft {
     author: "",
     clinical_reviewer: "",
     review_status: "draft",
+    taxonomy_version: "1.0",
   };
 }
 
@@ -131,6 +133,7 @@ export function caseToDraft(existing: Case): CaseDraft {
     author: existing.author,
     clinical_reviewer: existing.clinical_reviewer ?? "",
     review_status: existing.review_status,
+    taxonomy_version: existing.taxonomy_version || "1.0",
   };
 }
 
@@ -186,5 +189,6 @@ export function draftToCaseInput(
     clinical_reviewer:
       draft.clinical_reviewer.trim().length > 0 ? draft.clinical_reviewer.trim() : null,
     review_status: overrideStatus ?? draft.review_status,
+    taxonomy_version: draft.taxonomy_version?.trim() || "1.0",
   };
 }

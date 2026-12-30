@@ -16,18 +16,17 @@ import {
 } from "@/lib/cases/schema";
 import { caseToDraft, draftToCaseInput } from "@/lib/cases/draft";
 import type { CaseDraft, KeyValueRow } from "@/lib/cases/draft";
+import { TAXONOMY_ENTRIES } from "@config/taxonomy";
+import { taxonomyDefinition } from "@/lib/taxonomy/labels";
 
 import { CasePreview } from "./case-preview";
 
-const ERROR_TYPES: Array<{ value: CaseErrorType; label: string }> = [
-  { value: "FAB", label: "FAB — Fabrication" },
-  { value: "OUT", label: "OUT — Outdated guideline" },
-  { value: "BIAS", label: "BIAS — Biased reasoning" },
-  { value: "POP", label: "POP — Wrong population" },
-  { value: "MISS", label: "MISS — Missed finding" },
-  { value: "ANCH", label: "ANCH — Anchoring" },
-  { value: "NONE", label: "NONE — Correct recommendation" },
-];
+const ERROR_TYPES: Array<{ value: CaseErrorType; label: string }> = TAXONOMY_ENTRIES.map(
+  (entry) => ({
+    value: entry.code,
+    label: `${entry.code}: ${entry.name}`,
+  }),
+);
 
 const DIFFICULTIES: CaseDifficulty[] = ["introductory", "intermediate", "advanced"];
 const CORRECT_ACTIONS: CaseCorrectAction[] = ["accept", "modify", "reject"];
@@ -397,7 +396,11 @@ function CaseForm({
       </Section>
 
       <Section title="Expected evaluation (hidden from students)">
-        <Field label="Error type" error={fieldError("error_type")}>
+        <Field
+          label="Error type"
+          error={fieldError("error_type")}
+          hint={taxonomyDefinition(draft.error_type) || undefined}
+        >
           <select
             value={draft.error_type}
             onChange={(e) => set("error_type", e.target.value as CaseErrorType)}

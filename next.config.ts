@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   typedRoutes: true,
+  // Keep pdfkit/fontkit outside the webpack bundle on the server so they can
+  // resolve their packaged font AFM files at runtime (pdfkit reads
+  // `js/data/<Font>.afm` relative to its install dir) and so fontkit's
+  // optional `iconv-lite` dep is treated as a plain require, not a module
+  // Next must resolve. Without this, the PDF route fails with ENOENT on
+  // Helvetica.afm during build-time prerender.
+  serverExternalPackages: ["pdfkit", "fontkit"],
   async redirects() {
     return [
       // Stable Vercel alias → canonical production host.

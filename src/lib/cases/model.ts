@@ -36,6 +36,7 @@ export function rowToCase(row: CaseRow): Case {
     author: row.author,
     clinical_reviewer: row.clinicalReviewer,
     review_status: row.reviewStatus,
+    taxonomy_version: row.taxonomyVersion,
   });
   return parsed;
 }
@@ -63,5 +64,6 @@ export function caseToInsert(c: Case): CaseInsert {
     author: c.author,
     clinicalReviewer: c.clinical_reviewer ?? null,
     reviewStatus: c.review_status,
+    taxonomyVersion: c.taxonomy_version,
   };
 }

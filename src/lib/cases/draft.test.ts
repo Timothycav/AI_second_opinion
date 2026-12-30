@@ -43,6 +43,7 @@ function wellFormedCase(): Case {
     author: "Dr. A",
     clinical_reviewer: "Dr. R",
     review_status: "published",
+    taxonomy_version: "1.0",
   });
 }
 

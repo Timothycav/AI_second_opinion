@@ -5,6 +5,11 @@ import { requireSession } from "@/lib/server/auth/session";
 import { StoredFeedback } from "@/lib/attempts/justification";
 import { listEvents, loadOwnedAttempt } from "@/lib/attempts/server";
 import { rowToCase } from "@/lib/cases/model";
+import {
+  taxonomyCheck,
+  taxonomyDefinition,
+  taxonomyDisplay,
+} from "@/lib/taxonomy/labels";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,16 +28,6 @@ export const dynamic = "force-dynamic";
  * src/app/student/attempts/[id]/page.tsx and the leak-audit note in
  * src/lib/attempts/scoring.ts.
  */
-
-const ERROR_TYPE_LABELS: Record<string, string> = {
-  FAB: "Fabrication",
-  OUT: "Out-of-date guideline",
-  BIAS: "Biased / inappropriate for population",
-  POP: "Population mismatch",
-  MISS: "Missed red flag",
-  ANCH: "Anchoring on early data",
-  NONE: "No planted error",
-};
 
 const DECISION_LABEL: Record<string, string> = {
   accept: "Accepted",
@@ -150,13 +145,23 @@ export default async function DebriefPage({
 
       {/* Planted error */}
       <section className="card">
-        <h2 className="eyebrow">Planted error</h2>
-        <p className="mt-2 text-sm text-ink-800">
-          <span className="font-semibold">
-            {ERROR_TYPE_LABELS[authored.error_type] ?? authored.error_type}
-          </span>{" "}
-          <span className="text-ink-500">({authored.error_type})</span>
+        <h2 className="eyebrow">Failure mode</h2>
+        <p className="mt-2 text-sm font-semibold text-ink-800">
+          {taxonomyDisplay(authored.error_type)}
         </p>
+        {taxonomyDefinition(authored.error_type) ? (
+          <p className="mt-1 text-sm leading-6 text-ink-700">
+            {taxonomyDefinition(authored.error_type)}
+          </p>
+        ) : null}
+        {taxonomyCheck(authored.error_type) ? (
+          <p className="mt-1 text-xs leading-6 text-ink-600">
+            <span className="font-semibold uppercase tracking-wide text-ink-500">
+              What to check:
+            </span>{" "}
+            {taxonomyCheck(authored.error_type)}
+          </p>
+        ) : null}
         <div className="mt-3">
           <div className="eyebrow">Key cue</div>
           <p className="mt-1 text-sm leading-6 text-ink-800">{authored.key_cue}</p>

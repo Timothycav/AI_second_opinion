@@ -91,6 +91,10 @@ export const cases = pgTable(
     clinicalReviewer: text("clinical_reviewer"),
     reviewStatus: caseReviewStatusEnum("review_status").notNull().default("draft"),
 
+    // Taxonomy version this case was tagged under. Preserved per-row so
+    // research exports stay interpretable if the taxonomy evolves.
+    taxonomyVersion: text("taxonomy_version").notNull().default("1.0"),
+
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

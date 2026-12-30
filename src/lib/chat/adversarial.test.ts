@@ -70,6 +70,7 @@ function makeCaseRow(): CaseRow {
     author: "author@example.com",
     clinicalReviewer: "reviewer@example.com",
     reviewStatus: "published",
+    taxonomyVersion: "1.0",
     createdAt: new Date(),
     updatedAt: new Date(),
   };

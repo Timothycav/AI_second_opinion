@@ -7,6 +7,7 @@ import {
   formatPercent,
   type NoneFractionStatus,
 } from "@/lib/courses/none-fraction";
+import { taxonomyLabel } from "@/lib/taxonomy/labels";
 
 import { createCaseSetAction } from "../../courses/actions";
 
@@ -118,13 +119,14 @@ export function CaseSetBuilder({ availableCases }: { availableCases: AvailableCa
                   </div>
                 </div>
                 <span
+                  title={taxonomyLabel(c.errorType)}
                   className={`rounded px-2 py-0.5 text-xs font-medium ${
                     c.errorType === "NONE"
                       ? "bg-emerald-100 text-emerald-800"
                       : "bg-slate-100 text-slate-700"
                   }`}
                 >
-                  {c.errorType}
+                  {c.errorType}: {taxonomyLabel(c.errorType)}
                 </span>
               </li>
             );

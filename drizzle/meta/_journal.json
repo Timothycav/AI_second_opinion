@@ -64,6 +64,13 @@
       "when": 1797721200000,
       "tag": "0008_inbound_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798643336403,
+      "tag": "0009_case_taxonomy_version",
+      "breakpoints": true
     }
   ]
 }

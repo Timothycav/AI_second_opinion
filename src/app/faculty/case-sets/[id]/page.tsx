@@ -7,6 +7,7 @@ import { caseSets } from "@/db/schema";
 import { listCasesInSet } from "@/lib/courses/server";
 import { formatPercent } from "@/lib/courses/none-fraction";
 import { requireSession } from "@/lib/server/auth/session";
+import { taxonomyLabel } from "@/lib/taxonomy/labels";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -75,13 +76,14 @@ export default async function CaseSetDetailPage({
                 </div>
               </div>
               <span
+                title={taxonomyLabel(c.errorType)}
                 className={`rounded px-2 py-0.5 text-xs font-medium ${
                   c.errorType === "NONE"
                     ? "bg-emerald-100 text-emerald-800"
                     : "bg-slate-100 text-slate-700"
                 }`}
               >
-                {c.errorType}
+                {c.errorType}: {taxonomyLabel(c.errorType)}
               </span>
             </li>
           ))}

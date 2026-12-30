@@ -51,6 +51,7 @@ function makeCase(overrides: Partial<Case> = {}): Case {
     author: "author@example.com",
     clinical_reviewer: "reviewer@example.com",
     review_status: "published",
+    taxonomy_version: "1.0",
   };
   return { ...base, ...overrides };
 }

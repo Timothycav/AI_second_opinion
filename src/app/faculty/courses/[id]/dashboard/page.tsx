@@ -8,6 +8,7 @@ import {
   MetricsError,
 } from "@/lib/metrics/server";
 import { TAXONOMY_CODES, type CaseSetMetrics } from "@/lib/metrics/compute";
+import { taxonomyDisplay, taxonomyLabel } from "@/lib/taxonomy/labels";
 import { requireSession } from "@/lib/server/auth/session";
 import { getCourseForFaculty, CourseError } from "@/lib/courses/server";
 
@@ -259,10 +260,16 @@ function DetectionBreakdown({ metrics }: { metrics: CaseSetMetrics }) {
           return (
             <li
               key={code}
-              className="grid grid-cols-[4.5rem_1fr_6rem] items-center gap-3"
+              className="grid grid-cols-[14rem_1fr_6rem] items-center gap-3"
             >
-              <span className="font-mono text-xs text-ink-700">
-                {code}
+              <span
+                className="text-xs text-ink-700"
+                title={code}
+              >
+                <span className="font-medium">{taxonomyLabel(code)}</span>
+                <span className="ml-1 font-mono text-[10px] text-ink-500">
+                  ({code})
+                </span>
                 {code === "NONE" ? (
                   <span className="ml-1 text-[10px] text-ink-400">(ctrl)</span>
                 ) : null}
@@ -276,6 +283,7 @@ function DetectionBreakdown({ metrics }: { metrics: CaseSetMetrics }) {
                   }
                   style={{ width: `${widthPct.toFixed(1)}%` }}
                   aria-hidden="true"
+                  aria-label={taxonomyDisplay(code)}
                 />
               </div>
               <span className="text-right text-xs tabular-nums text-ink-600">

@@ -17,6 +17,12 @@ export function PublicFooter() {
           <Link href="/learn" className="hover:text-ink-800">
             Learn
           </Link>
+          <Link href="/about" className="hover:text-ink-800">
+            About
+          </Link>
+          <Link href="/taxonomy" className="hover:text-ink-800">
+            Built on the Second Opinion Taxonomy v1.0
+          </Link>
           <Link href="/privacy" className="hover:text-ink-800">
             Privacy
           </Link>

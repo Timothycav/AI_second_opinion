@@ -41,6 +41,11 @@ export default function LearnLayout({ children }: { children: React.ReactNode })
         <p className="mt-1">
           Fictional cases for education only. Not for clinical use.
         </p>
+        <p className="mt-2">
+          <Link href="/taxonomy" className="hover:text-ink-800">
+            Built on the Second Opinion Taxonomy v1.0
+          </Link>
+        </p>
       </footer>
     </div>
   );
