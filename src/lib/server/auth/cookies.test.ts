@@ -68,4 +68,29 @@ describe("session cookie", () => {
     const cookie = `${bogus}.${sig}`;
     expect(decodeSessionCookie(cookie, SECRET)).toBeNull();
   });
+
+  it("round-trips the isResearcher flag", () => {
+    const withFlag: SessionPayload = { ...payload, isResearcher: true };
+    const cookie = encodeSessionCookie(withFlag, SECRET);
+    expect(decodeSessionCookie(cookie, SECRET)).toEqual(withFlag);
+  });
+
+  it("accepts legacy cookies without isResearcher (AIS-85 backwards-compat)", () => {
+    // Build a cookie the way the pre-AIS-85 code did — no isResearcher field.
+    // Decoding must succeed; isResearcher just stays undefined.
+    const legacy = Buffer.from(
+      JSON.stringify({
+        sid: payload.sid,
+        uid: payload.uid,
+        role: payload.role,
+        exp: payload.exp,
+      }),
+    ).toString("base64url");
+    const sig = createHmac("sha256", SECRET).update(legacy).digest("base64url");
+    const cookie = `${legacy}.${sig}`;
+    const decoded = decodeSessionCookie(cookie, SECRET);
+    expect(decoded).not.toBeNull();
+    expect(decoded!.isResearcher).toBeUndefined();
+    expect(decoded!.role).toBe("student");
+  });
 });

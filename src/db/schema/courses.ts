@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -14,6 +15,17 @@ import {
 
 import { users } from "./auth";
 import { cases } from "./cases";
+
+/**
+ * Case-set research label (AIS-83 Phase 2). Independent from `cohortTag`
+ * (which drives the pre/post dashboard delta). `study_label` is the research
+ * grouping surfaced in research exports and codebooks.
+ */
+export const caseSetStudyLabelEnum = pgEnum("case_set_study_label", [
+  "pre_test",
+  "post_test",
+  "practice",
+]);
 
 /**
  * Cohort tag used by the faculty dashboard's pre/post comparison (AIS-10).
@@ -38,6 +50,15 @@ export const courses = pgTable(
     name: text("name").notNull(),
     term: text("term"),
     joinCode: text("join_code").notNull(),
+    // Research study labels (AIS-83 Phase 2). All nullable so existing courses
+    // keep working. When researchEnabled=true, enrolling students must land on
+    // the one-time consent screen before attempting cases.
+    termLabel: text("term_label"),
+    program: text("program"),
+    level: text("level"),
+    irbProtocolNumber: text("irb_protocol_number"),
+    researchEnabled: boolean("research_enabled").notNull().default(false),
+    consentText: text("consent_text"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
   },
@@ -83,6 +104,9 @@ export const caseSets = pgTable(
     name: text("name").notNull(),
     noneFractionBp: integer("none_fraction_bp").notNull().default(0),
     cohortTag: caseSetCohortTagEnum("cohort_tag"),
+    // Research study grouping (AIS-83 Phase 2). Independent from cohortTag.
+    // Surfaced in research export codebook and case_sets.csv.
+    studyLabel: caseSetStudyLabelEnum("study_label"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({

@@ -10,6 +10,7 @@ import {
   cases,
   courses,
   enrollments,
+  researchConsents,
   users,
 } from "@/db/schema";
 
@@ -40,6 +41,14 @@ export async function createCourse(params: {
   facultyUserId: string;
   name: string;
   term?: string | null;
+  // AIS-85 study labels + research opt-in. All optional; existing callers
+  // (faculty create flow) keep working without passing these.
+  termLabel?: string | null;
+  program?: string | null;
+  level?: string | null;
+  irbProtocolNumber?: string | null;
+  researchEnabled?: boolean;
+  consentText?: string | null;
 }) {
   const database = db();
   let lastErr: unknown;
@@ -53,6 +62,12 @@ export async function createCourse(params: {
           name: params.name.trim(),
           term: params.term?.trim() || null,
           joinCode,
+          termLabel: params.termLabel?.trim() || null,
+          program: params.program?.trim() || null,
+          level: params.level?.trim() || null,
+          irbProtocolNumber: params.irbProtocolNumber?.trim() || null,
+          researchEnabled: !!params.researchEnabled,
+          consentText: params.consentText?.trim() || null,
         })
         .returning();
       if (!row) throw new Error("insert returned no row");
@@ -139,8 +154,18 @@ export async function listCourseRoster(courseId: string) {
 export async function enrollStudent(params: {
   courseId: string;
   studentUserId: string;
-}): Promise<{ created: boolean; enrollmentId: string }> {
-  const existing = await db()
+}): Promise<{
+  created: boolean;
+  enrollmentId: string;
+  /**
+   * AIS-85: true if the course has `research_enabled=true` and the student
+   * has not yet decided consent. The join route uses this to redirect to the
+   * one-time consent screen.
+   */
+  requiresConsent: boolean;
+}> {
+  const database = db();
+  const existing = await database
     .select({ id: enrollments.id })
     .from(enrollments)
     .where(
@@ -150,15 +175,53 @@ export async function enrollStudent(params: {
       ),
     )
     .limit(1);
+
+  let enrollmentId: string;
+  let created: boolean;
   if (existing.length > 0) {
-    return { created: false, enrollmentId: existing[0]!.id };
+    enrollmentId = existing[0]!.id;
+    created = false;
+  } else {
+    const [row] = await database
+      .insert(enrollments)
+      .values({ courseId: params.courseId, studentUserId: params.studentUserId })
+      .returning({ id: enrollments.id });
+    if (!row) throw new Error("enrollment insert returned no row");
+    enrollmentId = row.id;
+    created = true;
   }
-  const [row] = await db()
-    .insert(enrollments)
-    .values({ courseId: params.courseId, studentUserId: params.studentUserId })
-    .returning({ id: enrollments.id });
-  if (!row) throw new Error("enrollment insert returned no row");
-  return { created: true, enrollmentId: row.id };
+
+  const requiresConsent = await courseRequiresConsent({
+    courseId: params.courseId,
+    studentUserId: params.studentUserId,
+  });
+
+  return { created, enrollmentId, requiresConsent };
+}
+
+async function courseRequiresConsent(params: {
+  courseId: string;
+  studentUserId: string;
+}): Promise<boolean> {
+  const database = db();
+  const [course] = await database
+    .select({ researchEnabled: courses.researchEnabled })
+    .from(courses)
+    .where(eq(courses.id, params.courseId))
+    .limit(1);
+  if (!course || !course.researchEnabled) return false;
+
+  const existing = await database
+    .select({ id: researchConsents.id })
+    .from(researchConsents)
+    .where(
+      and(
+        eq(researchConsents.userId, params.studentUserId),
+        eq(researchConsents.courseId, params.courseId),
+      ),
+    )
+    .limit(1);
+  return existing.length === 0;
 }
 
 /* ---------- case sets ---------- */
@@ -172,6 +235,7 @@ export async function createCaseSet(params: {
   facultyUserId: string;
   name: string;
   caseIds: string[];
+  studyLabel?: "pre_test" | "post_test" | "practice" | null;
 }) {
   if (params.caseIds.length === 0) {
     throw new CourseError("case set must include at least one case", "invalid_cases");
@@ -214,6 +278,7 @@ export async function createCaseSet(params: {
       facultyUserId: params.facultyUserId,
       name: params.name.trim(),
       noneFractionBp: summary.fractionBp,
+      studyLabel: params.studyLabel ?? null,
     })
     .returning();
   if (!set) throw new Error("case_sets insert returned no row");

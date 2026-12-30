@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export default async function NewCaseSetPage() {
-  await requireSession("faculty");
+  const session = await requireSession("faculty");
   const published = await db()
     .select({
       id: cases.id,
@@ -45,7 +45,10 @@ export default async function NewCaseSetPage() {
           .
         </p>
       ) : (
-        <CaseSetBuilder availableCases={published} />
+        <CaseSetBuilder
+          availableCases={published}
+          showStudyLabel={!!session.isResearcher}
+        />
       )}
     </main>
   );

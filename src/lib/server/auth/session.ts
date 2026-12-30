@@ -52,13 +52,14 @@ export async function insertSessionRow(
 
 export async function writeSessionCookie(
   session: InsertedSession,
-  params: { userId: string; role: UserRole },
+  params: { userId: string; role: UserRole; isResearcher?: boolean },
 ): Promise<SessionPayload> {
   const payload: SessionPayload = {
     sid: session.id,
     uid: params.userId,
     role: params.role,
     exp: Math.floor(session.expiresAt.getTime() / 1000),
+    isResearcher: !!params.isResearcher,
   };
   const cookie = encodeSessionCookie(payload, authSecret());
 
@@ -76,6 +77,7 @@ export async function writeSessionCookie(
 export async function createSession(params: {
   userId: string;
   role: UserRole;
+  isResearcher?: boolean;
 }): Promise<SessionPayload> {
   const session = await insertSessionRow(db(), { userId: params.userId });
   return writeSessionCookie(session, params);
@@ -109,6 +111,17 @@ export async function requireSession(role?: UserRole): Promise<SessionPayload> {
   if (role && session.role !== role) {
     redirect(session.role === "faculty" ? FACULTY_HOME_PATH : STUDENT_HOME_PATH);
   }
+  return session;
+}
+
+/**
+ * Gate research surfaces (AIS-85). Must be a signed-in faculty with
+ * is_researcher=true. Falls back to the role home with no indication the
+ * surface exists.
+ */
+export async function requireResearcherSession(): Promise<SessionPayload> {
+  const session = await requireSession("faculty");
+  if (!session.isResearcher) redirect(FACULTY_HOME_PATH);
   return session;
 }
 

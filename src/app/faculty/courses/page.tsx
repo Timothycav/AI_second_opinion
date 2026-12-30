@@ -11,6 +11,7 @@ export const runtime = "nodejs";
 export default async function FacultyCoursesPage() {
   const session = await requireSession("faculty");
   const rows = await listCoursesForFaculty(session.uid);
+  const showResearchFields = !!session.isResearcher;
 
   return (
     <main className="page page-lg">
@@ -26,7 +27,7 @@ export default async function FacultyCoursesPage() {
 
       <section className="card">
         <h2 className="section-title">New course</h2>
-        <CreateCourseForm />
+        <CreateCourseForm showResearchFields={showResearchFields} />
       </section>
 
       <section className="flex flex-col gap-3">

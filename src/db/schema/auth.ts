@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   pgEnum,
   pgTable,
@@ -17,6 +18,10 @@ export const users = pgTable(
     email: text("email").notNull(),
     role: userRole("role").notNull().default("student"),
     name: text("name"),
+    // Additive researcher flag on top of role=faculty. A faculty row with
+    // is_researcher=true sees the Research tab, can set research_enabled on
+    // their own courses, and can trigger exports. Not surfaced on students.
+    isResearcher: boolean("is_researcher").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     utmSource: text("utm_source"),
