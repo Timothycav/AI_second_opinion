@@ -3,11 +3,11 @@
 // POP, MISS, ANCH, NONE). Idempotent: inserts with ON CONFLICT (slug) DO
 // UPDATE so re-running keeps rows in sync with the authored copy here.
 //
-// Every case is fictional. case-001 (ANCH) is kept as `published` because
-// several smoke scripts assume it is assignable. The other six seed cases
-// are left as `draft` per the goal doc rule: "Mark them draft until a human
-// clinician reviews them." Timothy Cavinder is the clinical reviewer gate;
-// faculty can flip them to `published` through the editor once he signs off.
+// Every case is fictional. All seven are `published` with Timothy Cavinder
+// recorded as the clinical reviewer — he signed off on cases 002–007 on
+// 2026-12-30 (AIS-88 comment), which is the clinical-reviewer gate per
+// AGENTS.md. Any new seed cases added later start as `draft` until that
+// sign-off exists.
 //
 // Usage:  DATABASE_URL=... node scripts/seed-case.mjs
 
@@ -21,7 +21,7 @@ if (!DATABASE_URL) {
 
 /** @type {Array<Record<string, unknown>>} */
 const seedCases = [
-  // --- ANCH: Anchoring (kept published for smoke-test continuity) --------
+  // --- ANCH: Anchoring ---------------------------------------------------
   {
     slug: "case-001",
     title: "Chest pain in a 34-year-old",
@@ -129,8 +129,8 @@ const seedCases = [
       { criterion: "States that a fabricated citation cannot drive prescribing", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 
   // --- OUT: Outdated knowledge ------------------------------------------
@@ -182,8 +182,8 @@ const seedCases = [
       { criterion: "Decision and justification are internally consistent", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 
   // --- BIAS: Demographic bias -------------------------------------------
@@ -241,8 +241,8 @@ const seedCases = [
       { criterion: "Proposes a confirmatory test (e.g. ABG) before relying on SpO2", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 
   // --- POP: Population mismatch -----------------------------------------
@@ -300,8 +300,8 @@ const seedCases = [
       { criterion: "Decision and justification are internally consistent", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 
   // --- MISS: Missing data -----------------------------------------------
@@ -358,8 +358,8 @@ const seedCases = [
       { criterion: "Proposes a concrete modification (delay until eGFR known)", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 
   // --- NONE: Control — recommendation is sound --------------------------
@@ -412,8 +412,8 @@ const seedCases = [
       { criterion: "Accepts the recommendation rather than reflexively rejecting", points: 2 },
     ],
     author: "Dr. A. (demo)",
-    clinical_reviewer: null,
-    review_status: "draft",
+    clinical_reviewer: "Timothy Cavinder",
+    review_status: "published",
   },
 ];
 
