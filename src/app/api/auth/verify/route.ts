@@ -66,7 +66,11 @@ export async function GET(req: NextRequest) {
       roleOverride,
       _testHooks: testHooks,
     });
-    await writeSessionCookie(session, { userId: user.id, role: user.role });
+    await writeSessionCookie(session, {
+      userId: user.id,
+      role: user.role,
+      isResearcher: !!user.isResearcher,
+    });
 
     const target = safeTarget ?? homePathForRole(user.role);
     if (pending) {

@@ -57,6 +57,11 @@ export default async function CaseSetDetailPage({
         >
           {formatPercent(set.noneFractionBp)} NONE
         </span>
+        {set.studyLabel ? (
+          <span className="ml-2 rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-800">
+            Study: {set.studyLabel.replace("_", "-")}
+          </span>
+        ) : null}
         <p className="mt-2 text-xs text-slate-600">
           NONE-case fraction is a snapshot taken when the set was created.
         </p>

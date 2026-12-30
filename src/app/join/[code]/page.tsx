@@ -54,10 +54,13 @@ export default async function JoinCoursePage({
     return renderWrongAccount(course.name);
   }
 
-  const { created } = await enrollStudent({
+  const { created, requiresConsent } = await enrollStudent({
     courseId: course.id,
     studentUserId: session.uid,
   });
+  if (requiresConsent) {
+    redirect(`/student/research-consent?course=${course.id}`);
+  }
   const qs = new URLSearchParams({
     joined: course.id,
     ...(created ? { status: "new" } : { status: "existing" }),

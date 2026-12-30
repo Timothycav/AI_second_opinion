@@ -53,6 +53,14 @@ const EnvSchema = z.object({
         "The webhook signs each fire with it so Paperclip can verify origin (AIS-40).",
     )
     .optional(),
+  RESEARCH_ID_SALT: z
+    .string()
+    .min(16)
+    .describe(
+      "AIS-85: HMAC secret for deriving stable per-user research_id values. " +
+        "Research export fails hard if unset in production.",
+    )
+    .optional(),
 });
 
 // Production MUST have all required values. Development can be partial so a

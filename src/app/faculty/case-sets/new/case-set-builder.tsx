@@ -26,8 +26,15 @@ const STATUS_TONE: Record<NoneFractionStatus, string> = {
   high: "bg-amber-100 text-amber-800",
 };
 
-export function CaseSetBuilder({ availableCases }: { availableCases: AvailableCase[] }) {
+export function CaseSetBuilder({
+  availableCases,
+  showStudyLabel,
+}: {
+  availableCases: AvailableCase[];
+  showStudyLabel: boolean;
+}) {
   const [name, setName] = useState("");
+  const [studyLabel, setStudyLabel] = useState<"" | "pre_test" | "post_test" | "practice">("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -74,6 +81,28 @@ export function CaseSetBuilder({ availableCases }: { availableCases: AvailableCa
           className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
         />
       </label>
+
+      {showStudyLabel ? (
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-medium text-slate-900">Study label</span>
+          <select
+            name="study_label"
+            value={studyLabel}
+            onChange={(e) =>
+              setStudyLabel(e.target.value as "" | "pre_test" | "post_test" | "practice")
+            }
+            className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+          >
+            <option value="">(none)</option>
+            <option value="pre_test">Pre-test</option>
+            <option value="post_test">Post-test</option>
+            <option value="practice">Practice</option>
+          </select>
+          <span className="text-xs text-slate-500">
+            Used in the research export codebook. Independent of pre/post dashboard tags.
+          </span>
+        </label>
+      ) : null}
 
       <section className="rounded-md border border-slate-200 bg-white p-4">
         <header className="flex items-center justify-between gap-3">

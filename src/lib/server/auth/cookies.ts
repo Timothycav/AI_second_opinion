@@ -8,6 +8,10 @@ const SessionPayloadSchema = z.object({
   uid: z.string().uuid(),
   role: z.enum(["student", "faculty"]),
   exp: z.number().int().positive(),
+  // AIS-85: additive researcher flag. Optional on decode so legacy cookies
+  // issued before this field existed still parse — missing is treated as
+  // `false` on read.
+  isResearcher: z.boolean().optional(),
 });
 
 export type SessionPayload = {
@@ -15,6 +19,8 @@ export type SessionPayload = {
   uid: string;
   role: UserRole;
   exp: number;
+  /** Faculty-with-research flag. Undefined on legacy cookies; treat as false. */
+  isResearcher?: boolean;
 };
 
 function sign(payload: string, secret: string): string {
