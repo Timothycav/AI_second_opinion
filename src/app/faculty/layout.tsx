@@ -7,6 +7,7 @@ export default async function FacultyLayout({ children }: { children: React.Reac
   const session = await requireSession("faculty");
   const nav = [
     { href: "/faculty/cases", label: "Cases" },
+    { href: "/faculty/scribe", label: "Scribe" },
     { href: "/faculty/case-sets", label: "Case sets" },
     { href: "/faculty/courses", label: "Courses" },
   ];
