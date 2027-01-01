@@ -35,6 +35,12 @@ export default async function FacultyScribeIndexPage() {
             before signing. Published cases can be assigned to students.
           </p>
         </div>
+        <Link
+          href="/faculty/scribe/new"
+          className="btn btn-primary btn-sm"
+        >
+          + New Scribe case
+        </Link>
       </header>
 
       {rows.length === 0 ? (

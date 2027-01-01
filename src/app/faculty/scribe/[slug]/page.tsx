@@ -38,12 +38,20 @@ export default async function FacultyScribeCasePage({
           </p>
           <p className="mt-2 max-w-3xl text-sm text-ink-700">{c.patientBrief}</p>
         </div>
-        <Link
-          href="/faculty/scribe"
-          className="btn btn-outline btn-sm"
-        >
-          ← All Scribe cases
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href={`/faculty/scribe/${encodeURIComponent(c.slug)}/edit`}
+            className="btn btn-outline btn-sm"
+          >
+            Edit
+          </Link>
+          <Link
+            href="/faculty/scribe"
+            className="btn btn-outline btn-sm"
+          >
+            ← All Scribe cases
+          </Link>
+        </div>
       </header>
 
       <section className="grid gap-2 rounded-lg border border-ink-200 bg-white p-4 text-sm">
