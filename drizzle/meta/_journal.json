@@ -92,6 +92,13 @@
       "when": 1798830076504,
       "tag": "0012_scribe_note_types",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798830200000,
+      "tag": "0013_case_set_cases_multi_type",
+      "breakpoints": true
     }
   ]
 }

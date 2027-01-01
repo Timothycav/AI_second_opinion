@@ -11,9 +11,11 @@ import {
   courses,
   enrollments,
   researchConsents,
+  scribeCases,
   users,
 } from "@/db/schema";
 
+import { computeCleanNoteFraction } from "./clean-note-fraction";
 import { generateJoinCode } from "./join-code";
 import { computeNoneFraction } from "./none-fraction";
 
@@ -299,6 +301,87 @@ export async function createCaseSet(params: {
         orderIndex: index,
       })),
     );
+
+  return { set, summary };
+}
+
+/**
+ * Create a Scribe Check case set. Companion to {@link createCaseSet}. The
+ * two entry points are deliberately separate — a case set is single-type
+ * (`ai_second_opinion` OR `scribe_check`) and the row tables differ.
+ *
+ * Validation:
+ *  - At least one case id.
+ *  - Every id resolves to a `scribe_cases` row.
+ *  - Every case is `review_status = 'published'` — drafts are blocked.
+ *
+ * Side effect: stores the clean-note fraction (basis points) inside
+ * `none_fraction_bp` so the existing caseSets column can reuse the slot for
+ * scribe sets. The summary object returned is the caller's chance to render
+ * the non-blocking "~20% clean note" warning in the publish flow.
+ */
+export async function createScribeCaseSet(params: {
+  facultyUserId: string;
+  name: string;
+  caseIds: string[];
+  studyLabel?: "pre_test" | "post_test" | "practice" | null;
+}) {
+  if (params.caseIds.length === 0) {
+    throw new CourseError("case set must include at least one case", "invalid_cases");
+  }
+  const database = db();
+
+  const rows = await database
+    .select({
+      id: scribeCases.id,
+      cleanNote: scribeCases.cleanNote,
+      reviewStatus: scribeCases.reviewStatus,
+    })
+    .from(scribeCases)
+    .where(inArray(scribeCases.id, params.caseIds));
+
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const missing = params.caseIds.filter((id) => !byId.has(id));
+  if (missing.length > 0) {
+    throw new CourseError(
+      `unknown scribe case ids: ${missing.join(", ")}`,
+      "invalid_cases",
+    );
+  }
+  const unpublished = rows.filter((r) => r.reviewStatus !== "published");
+  if (unpublished.length > 0) {
+    throw new CourseError(
+      `scribe cases must be published before adding to a set: ${unpublished
+        .map((r) => r.id)
+        .join(", ")}`,
+      "invalid_cases",
+    );
+  }
+
+  const orderedCleanFlags = params.caseIds.map(
+    (id) => byId.get(id)!.cleanNote === 1,
+  );
+  const summary = computeCleanNoteFraction(orderedCleanFlags);
+
+  const [set] = await database
+    .insert(caseSets)
+    .values({
+      facultyUserId: params.facultyUserId,
+      name: params.name.trim(),
+      noneFractionBp: summary.fractionBp,
+      studyLabel: params.studyLabel ?? null,
+      caseType: "scribe_check",
+    })
+    .returning();
+  if (!set) throw new Error("case_sets insert returned no row");
+
+  await database.insert(caseSetCases).values(
+    params.caseIds.map((caseId, index) => ({
+      caseSetId: set.id,
+      caseId,
+      orderIndex: index,
+    })),
+  );
 
   return { set, summary };
 }

@@ -14,7 +14,6 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { users } from "./auth";
-import { cases } from "./cases";
 
 /**
  * Case-set research label (AIS-83 Phase 2). Independent from `cohortTag`
@@ -137,9 +136,11 @@ export const caseSetCases = pgTable(
     caseSetId: uuid("case_set_id")
       .notNull()
       .references(() => caseSets.id, { onDelete: "cascade" }),
-    caseId: uuid("case_id")
-      .notNull()
-      .references(() => cases.id, { onDelete: "restrict" }),
+    // No FK on case_id — a case set can reference either `cases` (AI Second
+    // Opinion) or `scribe_cases` (Scribe Check). The `case_sets.case_type`
+    // discriminator names the correct table; callers pick the join at query
+    // time. See drizzle/0013_case_set_cases_multi_type.sql.
+    caseId: uuid("case_id").notNull(),
     orderIndex: integer("order_index").notNull().default(0),
   },
   (t) => ({
