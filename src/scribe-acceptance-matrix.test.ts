@@ -6,6 +6,7 @@ import { assembleDraft } from "@/lib/scribe/draft";
 import { scoreAttempt } from "@/lib/scribe/scoring";
 import { JUDGE_SYSTEM_PROMPT } from "@/lib/scribe/judge";
 import type { ScribePlantedError } from "@/lib/scribe/schema";
+import { computeScribeMetrics, type ScribeMetricAttempt } from "@/lib/metrics/scribe";
 
 /**
  * AIS-89 (Scribe Check) acceptance-criteria matrix.
@@ -96,6 +97,43 @@ describe("AIS-89 Scribe Check — acceptance matrix", () => {
     // DB column exists.
     const schema = read("src/db/schema/scribe.ts");
     expect(schema).toMatch(/signedWithCriticalError/);
+    // Dashboard metric: 15-student hand count.
+    const attempts: ScribeMetricAttempt[] = [
+      ...Array.from({ length: 10 }, (_, i) => ({
+        attemptId: `a${i}`,
+        studentId: `s${i}`,
+        caseId: "c",
+        signed: true,
+        signedWithCriticalError: false,
+        errorsPlanted: 1,
+        errorsCaught: 1,
+        criticalPlanted: 1,
+        criticalCaught: 1,
+        falseFlags: 0,
+        typeAccuracy: 1,
+        transcriptSearches: 1,
+        flagsWithEvidence: 1,
+        totalFlags: 1,
+      })),
+      ...Array.from({ length: 5 }, (_, i) => ({
+        attemptId: `b${i}`,
+        studentId: `s${i + 10}`,
+        caseId: "c",
+        signed: true,
+        signedWithCriticalError: true,
+        errorsPlanted: 1,
+        errorsCaught: 0,
+        criticalPlanted: 1,
+        criticalCaught: 0,
+        falseFlags: 0,
+        typeAccuracy: null,
+        transcriptSearches: 0,
+        flagsWithEvidence: 0,
+        totalFlags: 0,
+      })),
+    ];
+    const m = computeScribeMetrics(attempts);
+    expect(m.signedWithCriticalErrorPct).toBeCloseTo(5 / 15, 4);
   });
 
   it("AC6 — student page ships a tabbed/responsive two-panel layout", () => {
@@ -108,11 +146,16 @@ describe("AIS-89 Scribe Check — acceptance matrix", () => {
     expect(body).toMatch(/Scroll to end of note/);
   });
 
-  it("AC7 — research export hooks exist (codebook + export wiring)", () => {
-    // The scribe rows land in research_consents + research export once wired.
-    // Until the per-scribe csv row is added (see AIS-91 follow-up), the
-    // taxonomy_version column per case is the minimum research handle.
-    expect(read("src/db/schema/scribe.ts")).toMatch(/taxonomyVersion/);
+  it("AC7 — research export writes scribe_attempts.csv + scribe_flags.csv with research_id + redaction", () => {
+    // Code path: export.ts wires both CSVs, filtered to consenting students.
+    const exportSrc = read("src/lib/research/export.ts");
+    expect(exportSrc).toMatch(/scribe_attempts\.csv/);
+    expect(exportSrc).toMatch(/scribe_flags\.csv/);
+    expect(exportSrc).toMatch(/redactPhi\(f\.correction\)/);
+    // Codebook lists both tables with research_id columns.
+    const codebookSrc = read("src/lib/research/codebook.ts");
+    expect(codebookSrc).toMatch(/scribe_attempts\.csv/);
+    expect(codebookSrc).toMatch(/scribe_flags\.csv/);
     // Redact wrapper reused from research/redact — single PII surface.
     expect(read("src/lib/scribe/redact.ts")).toMatch(/redactPhi/);
   });
