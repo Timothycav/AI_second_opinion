@@ -2,6 +2,7 @@ import "server-only";
 
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 
+import { SCRIBE_MAX_JUDGE_CALLS_PER_ATTEMPT } from "@config/scribe";
 import { db, type DbClient, type DbTx } from "@/db/client";
 import {
   scribeAttemptEvents,
@@ -525,8 +526,11 @@ export async function signAttempt(params: {
   });
 
   // Best-effort judge per caught error. On any failure, row keeps its default
-  // "not_attempted" / "skipped" values.
-  const caught = score.perError.filter((p) => p.caught && p.flagId != null);
+  // "not_attempted" / "skipped" values. Coarse per-attempt cap keeps a
+  // pathological case (huge planted-error list) from multiplying Anthropic
+  // spend; caught entries past the cap keep default "skipped" rows.
+  const caughtAll = score.perError.filter((p) => p.caught && p.flagId != null);
+  const caught = caughtAll.slice(0, SCRIBE_MAX_JUDGE_CALLS_PER_ATTEMPT);
   const judgeLimit = 3;
   for (let i = 0; i < caught.length; i += judgeLimit) {
     const batch = caught.slice(i, i + judgeLimit);

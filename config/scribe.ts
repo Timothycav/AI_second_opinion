@@ -32,3 +32,13 @@ export const SCRIBE_CLEAN_NOTE_TARGET_RATIO = 0.2;
  * content-author validation passes.
  */
 export const FEATURE_SCRIBE_SUGGEST_ERRORS = false;
+
+/**
+ * Coarse per-attempt cap on judge calls. Every caught error triggers one
+ * Anthropic call; a pathological case (many planted errors + many false
+ * positives) shouldn't be able to run the budget up. Keep well above the
+ * 1–5-errors-per-case spec but cheap to enforce. If raising this, first
+ * check SCRIBE_MAX_FLAGS_PER_ATTEMPT to make sure the judge loop can't
+ * outrun its input.
+ */
+export const SCRIBE_MAX_JUDGE_CALLS_PER_ATTEMPT = 8;
