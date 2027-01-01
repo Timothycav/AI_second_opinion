@@ -52,11 +52,16 @@ describe("AIS-89 Scribe Check — acceptance matrix", () => {
     expect(s.signedWithCriticalError).toBe(false);
   });
 
-  it("AC3 — span-overlap matcher + 20-flag fixture coverage", () => {
+  it("AC3 — span-overlap matcher, 20 labeled flag fixtures, covers near-miss/false/wrong-type", () => {
     const suitePath = "src/lib/scribe/scoring.test.ts";
     expect(existsAt(suitePath), suitePath).toBe(true);
     const body = read(suitePath);
-    expect(body).toMatch(/20-flag suite/);
+    // 20-flag fixture matrix uses numbered entries 1..20.
+    for (let i = 1; i <= 20; i += 1) {
+      const needle = new RegExp(`name: "${i}\\. `);
+      expect(body, `fixture ${i} missing from scoring.test.ts`).toMatch(needle);
+    }
+    expect(body).toMatch(/20-flag fixture matrix \(AC3\)/);
     expect(body).toMatch(/near-miss/);
     expect(body).toMatch(/false flag/i);
     expect(body).toMatch(/wrong type/);
