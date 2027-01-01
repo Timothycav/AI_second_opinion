@@ -8,3 +8,4 @@ export * from "./courses";
 export * from "./research";
 export * from "./waitlist";
 export * from "./inbound";
+export * from "./scribe";

@@ -36,6 +36,17 @@ export const caseSetStudyLabelEnum = pgEnum("case_set_study_label", [
 export const caseSetCohortTagEnum = pgEnum("case_set_cohort_tag", ["pre", "post"]);
 
 /**
+ * Case-type discriminator for a case_set. `ai_second_opinion` is the
+ * original AIS case flow (one row = one case in the `cases` table). `scribe_check`
+ * is the Scribe Check flow (one row = one case in `scribe_cases`). A set is
+ * single-type; mixed sets are rejected at the API layer.
+ */
+export const caseSetCaseTypeEnum = pgEnum("case_set_case_type", [
+  "ai_second_opinion",
+  "scribe_check",
+]);
+
+/**
  * Faculty-owned course. Students join via `joinCode` (short, uppercase, no
  * confusables). Archive instead of delete so historical attempts remain
  * attributable.
@@ -107,6 +118,8 @@ export const caseSets = pgTable(
     // Research study grouping (AIS-83 Phase 2). Independent from cohortTag.
     // Surfaced in research export codebook and case_sets.csv.
     studyLabel: caseSetStudyLabelEnum("study_label"),
+    // Discriminator: which case table this set references. Single-type per set.
+    caseType: caseSetCaseTypeEnum("case_type").notNull().default("ai_second_opinion"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
