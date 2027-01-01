@@ -21,6 +21,8 @@ export const SCRIBE_SEVERITIES = ["minor", "moderate", "critical"] as const;
 
 export const SCRIBE_NOTE_TYPES = [
   "soap",
+  "nursing_shift",
+  "sbar",
   "discharge_summary",
   "progress_note",
   "handoff",

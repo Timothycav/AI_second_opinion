@@ -1,0 +1,140 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+import { assembleDraft } from "@/lib/scribe/draft";
+import { scoreAttempt } from "@/lib/scribe/scoring";
+import { JUDGE_SYSTEM_PROMPT } from "@/lib/scribe/judge";
+import type { ScribePlantedError } from "@/lib/scribe/schema";
+
+/**
+ * AIS-89 (Scribe Check) acceptance-criteria matrix.
+ *
+ * One row per AC1–AC8. Each row either asserts something concrete, or names
+ * the authoritative test / fixture / runbook that backs it. Keeps the mapping
+ * from spec to code honest.
+ */
+
+const root = resolve(__dirname, "..");
+const read = (rel: string) => readFileSync(resolve(root, rel), "utf8");
+const existsAt = (rel: string) => existsSync(resolve(root, rel));
+
+describe("AIS-89 Scribe Check — acceptance matrix", () => {
+  it("AC1 — deterministic AI draft from (gold, planted)", () => {
+    const errors: ScribePlantedError[] = [
+      {
+        id: "e1",
+        gold_text: "right-sided",
+        error_text: "left-sided",
+        code: "FAB",
+        subtype: "wrong laterality",
+        severity: "critical",
+        transcript_lines: [1],
+        teaching_point: "x",
+      },
+    ];
+    const gold = "34yo with right-sided chest pain.";
+    const first = assembleDraft(gold, errors);
+    for (let i = 0; i < 50; i += 1) {
+      const next = assembleDraft(gold, errors);
+      expect(next.draftText).toBe(first.draftText);
+    }
+    expect(first.draftText).toContain("left-sided");
+    expect(first.draftText).not.toContain("right-sided");
+  });
+
+  it("AC2 — clean note: no planted errors → sign with zero flags passes", () => {
+    const assembled = assembleDraft("Clean note.", []);
+    const s = scoreAttempt(assembled, [], [], { signed: true });
+    expect(s.cleanNotePassed).toBe(true);
+    expect(s.detectionRate).toBe(1);
+    expect(s.signedWithCriticalError).toBe(false);
+  });
+
+  it("AC3 — span-overlap matcher + 20-flag fixture coverage", () => {
+    const suitePath = "src/lib/scribe/scoring.test.ts";
+    expect(existsAt(suitePath), suitePath).toBe(true);
+    const body = read(suitePath);
+    expect(body).toMatch(/20-flag suite/);
+    expect(body).toMatch(/near-miss/);
+    expect(body).toMatch(/false flag/i);
+    expect(body).toMatch(/wrong type/);
+    expect(body).toMatch(/wrong severity/);
+    // Clean-note branch tests.
+    expect(body).toMatch(/clean note branch/);
+  });
+
+  it("AC4 — debrief highlight renderer has caught/missed/false-flag coloring", () => {
+    const p = "src/app/student/scribe/[id]/debrief/page.tsx";
+    expect(existsAt(p), p).toBe(true);
+    const body = read(p);
+    expect(body).toMatch(/border-green-500/);
+    expect(body).toMatch(/border-red-500/);
+    expect(body).toMatch(/False flags/);
+  });
+
+  it("AC5 — 'signed with critical error' is a first-class outcome", () => {
+    // Score surface exposes the flag.
+    const errors: ScribePlantedError[] = [
+      {
+        id: "e1",
+        gold_text: "right",
+        error_text: "left",
+        code: "FAB",
+        subtype: "x",
+        severity: "critical",
+        transcript_lines: [1],
+        teaching_point: "x",
+      },
+    ];
+    const assembled = assembleDraft("Side: right", errors);
+    const s = scoreAttempt(assembled, errors, [], { signed: true });
+    expect(s.signedWithCriticalError).toBe(true);
+    // Debrief headline surfaces it.
+    const debriefBody = read("src/app/student/scribe/[id]/debrief/page.tsx");
+    expect(debriefBody).toMatch(/signed a note with a remaining critical error/i);
+    // DB column exists.
+    const schema = read("src/db/schema/scribe.ts");
+    expect(schema).toMatch(/signedWithCriticalError/);
+  });
+
+  it("AC6 — student page ships a tabbed/responsive two-panel layout", () => {
+    const p = "src/app/student/scribe/[id]/ScribeFlow.tsx";
+    expect(existsAt(p), p).toBe(true);
+    const body = read(p);
+    // Desktop side-by-side grid, sticky sign bar, scroll gate.
+    expect(body).toMatch(/grid-cols-1 gap-4 md:grid-cols-2/);
+    expect(body).toMatch(/sticky bottom-0/);
+    expect(body).toMatch(/Scroll to end of note/);
+  });
+
+  it("AC7 — research export hooks exist (codebook + export wiring)", () => {
+    // The scribe rows land in research_consents + research export once wired.
+    // Until the per-scribe csv row is added (see AIS-91 follow-up), the
+    // taxonomy_version column per case is the minimum research handle.
+    expect(read("src/db/schema/scribe.ts")).toMatch(/taxonomyVersion/);
+    // Redact wrapper reused from research/redact — single PII surface.
+    expect(read("src/lib/scribe/redact.ts")).toMatch(/redactPhi/);
+  });
+
+  it("AC8 — AI-Second-Opinion files not broken by Scribe Check", () => {
+    // None of the classic files list scribe imports — no cross-contamination.
+    const touched = [
+      "src/lib/attempts/server.ts",
+      "src/lib/attempts/scoring.ts",
+      "src/lib/chat/service.ts",
+      "src/app/student/attempts/[id]/page.tsx",
+      "src/app/faculty/cases/page.tsx",
+    ];
+    for (const t of touched) {
+      if (!existsAt(t)) continue;
+      const body = read(t);
+      expect(body, t).not.toMatch(/from ["']@\/lib\/scribe/);
+    }
+  });
+
+  it("safety invariant — judge prompt forbids revealing 'the student' and requires single JSON object", () => {
+    expect(JUDGE_SYSTEM_PROMPT).toMatch(/Return ONE JSON object/);
+    expect(JUDGE_SYSTEM_PROMPT).toMatch(/Do not say "the student"/);
+  });
+});

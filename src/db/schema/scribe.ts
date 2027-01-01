@@ -28,6 +28,8 @@ export const scribeNoteTypeEnum = pgEnum("scribe_note_type", [
   "progress_note",
   "handoff",
   "other",
+  "nursing_shift",
+  "sbar",
 ]);
 
 export const scribeReviewStatusEnum = pgEnum("scribe_review_status", [
