@@ -230,6 +230,12 @@ async function courseRequiresConsent(params: {
  * Create a case set from an ordered list of published case IDs. Rejects any
  * ID that isn't a published case so faculty cannot smuggle drafts into a
  * student-visible set. Stores the NONE fraction snapshot alongside.
+ *
+ * Board decision (AIS-92): one set = one case type. This entry point serves
+ * AI Second Opinion cases only — it pulls from the `cases` table, and tags
+ * the row as `case_type: 'ai_second_opinion'`. A future scribe-set creator
+ * must be a separate entry point that pulls from `scribe_cases` and tags
+ * `case_type: 'scribe_check'`. Do not add a mixed path here.
  */
 export async function createCaseSet(params: {
   facultyUserId: string;
@@ -279,6 +285,7 @@ export async function createCaseSet(params: {
       name: params.name.trim(),
       noneFractionBp: summary.fractionBp,
       studyLabel: params.studyLabel ?? null,
+      caseType: "ai_second_opinion",
     })
     .returning();
   if (!set) throw new Error("case_sets insert returned no row");
