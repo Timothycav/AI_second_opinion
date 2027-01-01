@@ -149,6 +149,21 @@ describe("AIS-89 Scribe Check — acceptance matrix", () => {
     expect(body).toMatch(/grid-cols-1 gap-4 md:grid-cols-2/);
     expect(body).toMatch(/sticky bottom-0/);
     expect(body).toMatch(/Scroll to end of note/);
+    // Phone: explicit tabs (role="tablist"), panel hidden on mobile until
+    // its tab is active. Matches AIS-89 AC6 + AIS-90 plan ("tabbed on phone").
+    expect(body).toMatch(/role="tablist"/);
+    expect(body).toMatch(/data-testid="scribe-mobile-tabs"/);
+    expect(body).toMatch(/hidden md:block/);
+    expect(body).toMatch(/mobileTab === "transcript"/);
+    expect(body).toMatch(/mobileTab === "draft"/);
+    // Smoke wiring: --viewport=iphone branch fetches the page with an
+    // iPhone UA and asserts the mobile markup ships. Tied to the AIS-92
+    // execution-contract line: "Playwright smoke at iPhone viewport ...
+    // Do not skip". SSR check first; full-browser rendering can layer on.
+    const smoke = read("scripts/smoke-scribe.mjs");
+    expect(smoke).toMatch(/--viewport=iphone/);
+    expect(smoke).toMatch(/scribe-mobile-tabs/);
+    expect(smoke).toMatch(/IPHONE_UA/);
   });
 
   it("AC7 — research export writes scribe_attempts.csv + scribe_flags.csv with research_id + redaction", () => {

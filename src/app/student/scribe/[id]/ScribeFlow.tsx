@@ -58,6 +58,10 @@ export function ScribeFlow({
   const [scrollComplete, setScrollComplete] = useState(false);
   const [signing, setSigning] = useState(false);
   const [confidence, setConfidence] = useState(3);
+  // Phone-only tabs. AC6 in AIS-89: "works on a phone using the tabbed
+  // layout". Desktop uses md:grid-cols-2 side-by-side; mobile uses these
+  // tabs so the student can focus one panel at a time on a small screen.
+  const [mobileTab, setMobileTab] = useState<"transcript" | "draft">("draft");
   const [error, setError] = useState<string | null>(null);
   const draftRef = useRef<HTMLDivElement | null>(null);
   const router = useRouter();
@@ -204,8 +208,45 @@ export function ScribeFlow({
         <p className="mt-2 text-sm">{studentCase.patientBrief}</p>
       </header>
 
+      <div
+        role="tablist"
+        aria-label="Review panels"
+        className="mb-3 flex gap-2 md:hidden"
+        data-testid="scribe-mobile-tabs"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "transcript"}
+          onClick={() => setMobileTab("transcript")}
+          className={`flex-1 rounded border px-3 py-2 text-sm ${
+            mobileTab === "transcript"
+              ? "border-blue-600 bg-blue-50 font-semibold text-blue-800"
+              : "border-gray-300 text-gray-700"
+          }`}
+        >
+          Transcript
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === "draft"}
+          onClick={() => setMobileTab("draft")}
+          className={`flex-1 rounded border px-3 py-2 text-sm ${
+            mobileTab === "draft"
+              ? "border-blue-600 bg-blue-50 font-semibold text-blue-800"
+              : "border-gray-300 text-gray-700"
+          }`}
+        >
+          AI draft
+        </button>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <section aria-label="Transcript" className="rounded border p-3">
+        <section
+          aria-label="Transcript"
+          className={`rounded border p-3 ${mobileTab === "transcript" ? "" : "hidden md:block"}`}
+        >
           <div className="mb-2">
             <input
               type="search"
@@ -238,7 +279,10 @@ export function ScribeFlow({
           </ol>
         </section>
 
-        <section aria-label="AI draft" className="rounded border p-3">
+        <section
+          aria-label="AI draft"
+          className={`rounded border p-3 ${mobileTab === "draft" ? "" : "hidden md:block"}`}
+        >
           <div className="mb-2 text-xs uppercase tracking-wide text-gray-500">
             AI-generated draft — review before signing
           </div>

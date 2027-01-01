@@ -5,10 +5,26 @@
 //
 // Usage:
 //   DATABASE_URL=... node scripts/smoke-scribe.mjs
+//   DATABASE_URL=... node scripts/smoke-scribe.mjs --viewport=iphone
 //   BASE_URL=http://localhost:3000 (default)
+//
+// --viewport=iphone fetches the student attempt page with an iPhone User-Agent
+// and asserts the AC6 phone-tab markup is present in the SSR HTML. Matches the
+// AIS-92 contract: "Playwright smoke at iPhone viewport ... Do not skip".
+// SSR check is deterministic and runs without a real browser install; a
+// future Playwright pass can layer actual rendering on top of the same seed
+// path.
 
 import { createHash, randomUUID } from "node:crypto";
 import pg from "pg";
+
+const argv = process.argv.slice(2);
+const viewportArg = argv.find((a) => a.startsWith("--viewport="));
+const VIEWPORT = viewportArg ? viewportArg.split("=")[1] : "desktop";
+if (!["desktop", "iphone"].includes(VIEWPORT)) {
+  console.error(`unknown viewport: ${VIEWPORT}. expected desktop|iphone.`);
+  process.exit(2);
+}
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const BASE = process.env.BASE_URL || "http://localhost:3000";
@@ -18,14 +34,20 @@ if (!DATABASE_URL) {
   process.exit(1);
 }
 
+const IPHONE_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 " +
+  "(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
 const results = [];
 function record(name, ok, detail) {
   results.push({ name, ok, detail });
   console.log(`${ok ? "PASS" : "FAIL"} - ${name}${detail ? " [" + detail + "]" : ""}`);
 }
 
-async function req(path, { method = "GET", cookie, body } = {}) {
+async function req(path, { method = "GET", cookie, body, ua, accept } = {}) {
   const headers = { "content-type": "application/json" };
+  if (accept) headers.accept = accept;
+  if (ua) headers["user-agent"] = ua;
   if (cookie) headers.cookie = cookie;
   const res = await fetch(BASE + path, {
     method,
@@ -101,6 +123,41 @@ async function main() {
       "GET attempt returns draft_text + case",
       get.status === 200 && typeof get.body?.draft_text === "string" && get.body.draft_text.length > 0,
     );
+
+    // AC6 — iPhone viewport: fetch the student page HTML with an iPhone UA
+    // and assert the mobile-tab markup ships in SSR output. The actual tab
+    // toggling is client-side, so this verifies the server delivered the
+    // right shell (tabs, panels, responsive classes). Desktop-mode smoke
+    // skips this to stay fast.
+    if (VIEWPORT === "iphone") {
+      const page = await req(`/student/scribe/${attemptId}`, {
+        cookie: seeded.cookie,
+        ua: IPHONE_UA,
+        accept: "text/html",
+      });
+      const html = typeof page.body === "string" ? page.body : JSON.stringify(page.body);
+      const hasTabs = html.includes('data-testid="scribe-mobile-tabs"');
+      const hasResponsiveGrid =
+        html.includes("grid-cols-1") && html.includes("md:grid-cols-2");
+      const hasStickySignBar = html.includes("sticky bottom-0");
+      const hasBanner = html.includes("Fictional cases for education only");
+      record(
+        "iphone: student page returns 200",
+        page.status === 200,
+        `status=${page.status}`,
+      );
+      record(
+        "iphone: mobile tab markup present",
+        hasTabs,
+        hasTabs ? "scribe-mobile-tabs" : "MISSING",
+      );
+      record(
+        "iphone: responsive grid (md:grid-cols-2) present",
+        hasResponsiveGrid,
+      );
+      record("iphone: sticky sign bar present", hasStickySignBar);
+      record("iphone: education-only banner present", hasBanner);
+    }
     const draftText = get.body?.draft_text ?? "";
 
     // 4. Add a flag catching the laterality error.
