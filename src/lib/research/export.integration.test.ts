@@ -140,6 +140,14 @@ async function seed(consentedCount: number): Promise<ResearchExportData> {
     })),
     attemptRows,
     eventRows,
+    // Scribe Check rows default to empty in the integration scenario — these
+    // CSVs ship header-only when the course has no Scribe activity. Separate
+    // scribe-specific fixture tests cover the populated path.
+    scribeCaseRows: [],
+    scribeAttemptRows: [],
+    scribeFlagRows: [],
+    scribeErrorScoreRows: [],
+    scribeEventRows: [],
   };
 }
 

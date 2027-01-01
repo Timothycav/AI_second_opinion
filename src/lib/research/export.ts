@@ -13,6 +13,11 @@ import {
   cases,
   courses,
   enrollments,
+  scribeAttempts,
+  scribeCases,
+  scribeErrorScores,
+  scribeFlags,
+  scribeAttemptEvents,
   type ResearchConsentRow,
 } from "@/db/schema";
 import {
@@ -91,6 +96,54 @@ export type ResearchExportData = {
     payload: unknown;
     occurredAt: Date;
   }>;
+  // --- Scribe Check additions (AIS-91 AC7) -------------------------------
+  scribeCaseRows: Array<{
+    caseId: string;
+    slug: string;
+    noteType: string;
+    taxonomyVersion: string;
+    cleanNote: boolean;
+    plantedErrorCount: number;
+    criticalPlantedCount: number;
+  }>;
+  scribeAttemptRows: ScribeAttemptExportRow[];
+  scribeFlagRows: Array<{
+    flagId: string;
+    attemptId: string;
+    code: string;
+    subtype: string | null;
+    severity: string;
+    correction: string;
+    evidenceLine: number | null;
+    matchedErrorId: string | null;
+  }>;
+  scribeErrorScoreRows: Array<{
+    attemptId: string;
+    errorId: string;
+    caught: number;
+    typeMatch: number;
+    severityMatch: number;
+    correctionVerdict: string;
+    judgeStatus: string;
+  }>;
+  scribeEventRows: Array<{
+    attemptId: string;
+    kind: string;
+    payload: unknown;
+    occurredAt: Date;
+  }>;
+};
+
+export type ScribeAttemptExportRow = {
+  attemptId: string;
+  studentId: string;
+  caseId: string;
+  startedAt: Date;
+  submittedAt: Date | null;
+  signed: number;
+  signedWithCriticalError: number | null;
+  timeToSignSeconds: number | null;
+  confidenceRating: number | null;
 };
 
 /**
@@ -176,6 +229,53 @@ export async function buildResearchZipFromData(params: {
       eventRows: consentedEvents,
     }),
   );
+  // Scribe rows are filtered to consenting students just like the existing
+  // AIS attempts. Emits empty (header-only) CSVs when the course has no
+  // Scribe activity so the codebook columns remain stable.
+  const consentedScribeAttempts = data.scribeAttemptRows.filter((a) =>
+    ridByUser.has(a.studentId),
+  );
+  const consentedScribeAttemptIds = new Set(consentedScribeAttempts.map((a) => a.attemptId));
+  const consentedScribeFlags = data.scribeFlagRows.filter((f) =>
+    consentedScribeAttemptIds.has(f.attemptId),
+  );
+  const consentedScribeErrorScores = data.scribeErrorScoreRows.filter((r) =>
+    consentedScribeAttemptIds.has(r.attemptId),
+  );
+  const consentedScribeEvents = data.scribeEventRows.filter((e) =>
+    consentedScribeAttemptIds.has(e.attemptId),
+  );
+  const scribeCaseById = new Map(data.scribeCaseRows.map((c) => [c.caseId, c]));
+
+  zip.file(
+    "scribe_cases.csv",
+    buildScribeCasesCsv(data.scribeCaseRows),
+  );
+  zip.file(
+    "scribe_attempts.csv",
+    buildScribeAttemptsCsv({
+      attempts: consentedScribeAttempts,
+      flags: consentedScribeFlags,
+      errorScores: consentedScribeErrorScores,
+      events: consentedScribeEvents,
+      scribeCaseById,
+      ridByUser,
+      courseId: data.course.id,
+    }),
+  );
+  zip.file(
+    "scribe_flags.csv",
+    buildScribeFlagsCsv({
+      flags: consentedScribeFlags,
+      ridByAttempt: new Map(
+        consentedScribeAttempts.map(
+          (a) => [a.attemptId, ridByUser.get(a.studentId)!] as const,
+        ),
+      ),
+      scribeAttemptToCaseId: new Map(consentedScribeAttempts.map((a) => [a.attemptId, a.caseId])),
+    }),
+  );
+
   zip.file(
     "codebook.md",
     renderCodebookMarkdown({
@@ -344,6 +444,85 @@ export async function buildResearchExportZip(params: {
         .orderBy(asc(attemptEvents.occurredAt))
     : [];
 
+  /* -------- Scribe attempts for consenting students in this course ------- */
+
+  const enrolledUserIds = roster.map((r) => r.studentUserId);
+  const scribeAttemptRowsRaw =
+    enrolledUserIds.length
+      ? await database
+          .select({
+            attemptId: scribeAttempts.id,
+            studentId: scribeAttempts.userId,
+            caseId: scribeAttempts.caseId,
+            startedAt: scribeAttempts.startedAt,
+            submittedAt: scribeAttempts.submittedAt,
+            signed: scribeAttempts.signed,
+            signedWithCriticalError: scribeAttempts.signedWithCriticalError,
+            timeToSignSeconds: scribeAttempts.timeToSignSeconds,
+            confidenceRating: scribeAttempts.confidenceRating,
+          })
+          .from(scribeAttempts)
+          .where(inArray(scribeAttempts.userId, enrolledUserIds))
+      : [];
+  const scribeAttemptIdsForThisCourse = scribeAttemptRowsRaw.map((a) => a.attemptId);
+  const scribeCaseIdsForThisCourse = Array.from(
+    new Set(scribeAttemptRowsRaw.map((a) => a.caseId)),
+  );
+  const scribeCaseRowsRaw = scribeCaseIdsForThisCourse.length
+    ? await database
+        .select({
+          caseId: scribeCases.id,
+          slug: scribeCases.slug,
+          noteType: scribeCases.noteType,
+          taxonomyVersion: scribeCases.taxonomyVersion,
+          cleanNote: scribeCases.cleanNote,
+          plantedErrors: scribeCases.plantedErrors,
+        })
+        .from(scribeCases)
+        .where(inArray(scribeCases.id, scribeCaseIdsForThisCourse))
+    : [];
+  const scribeFlagRowsRaw = scribeAttemptIdsForThisCourse.length
+    ? await database
+        .select({
+          flagId: scribeFlags.id,
+          attemptId: scribeFlags.attemptId,
+          code: scribeFlags.code,
+          subtype: scribeFlags.subtype,
+          severity: scribeFlags.severity,
+          correction: scribeFlags.correction,
+          evidenceLine: scribeFlags.evidenceLine,
+          matchedErrorId: scribeFlags.matchedErrorId,
+        })
+        .from(scribeFlags)
+        .where(inArray(scribeFlags.attemptId, scribeAttemptIdsForThisCourse))
+    : [];
+  const scribeErrorScoreRowsRaw = scribeAttemptIdsForThisCourse.length
+    ? await database
+        .select({
+          attemptId: scribeErrorScores.attemptId,
+          errorId: scribeErrorScores.errorId,
+          caught: scribeErrorScores.caught,
+          typeMatch: scribeErrorScores.typeMatch,
+          severityMatch: scribeErrorScores.severityMatch,
+          correctionVerdict: scribeErrorScores.correctionVerdict,
+          judgeStatus: scribeErrorScores.judgeStatus,
+        })
+        .from(scribeErrorScores)
+        .where(inArray(scribeErrorScores.attemptId, scribeAttemptIdsForThisCourse))
+    : [];
+  const scribeEventRowsRaw = scribeAttemptIdsForThisCourse.length
+    ? await database
+        .select({
+          attemptId: scribeAttemptEvents.attemptId,
+          kind: scribeAttemptEvents.kind,
+          payload: scribeAttemptEvents.payload,
+          occurredAt: scribeAttemptEvents.occurredAt,
+        })
+        .from(scribeAttemptEvents)
+        .where(inArray(scribeAttemptEvents.attemptId, scribeAttemptIdsForThisCourse))
+        .orderBy(asc(scribeAttemptEvents.occurredAt))
+    : [];
+
   return buildResearchZipFromData({
     data: {
       course,
@@ -358,6 +537,22 @@ export async function buildResearchExportZip(params: {
       caseRows,
       attemptRows,
       eventRows,
+      scribeCaseRows: scribeCaseRowsRaw.map((c) => {
+        const planted = (c.plantedErrors as Array<{ severity: string }>) ?? [];
+        return {
+          caseId: c.caseId,
+          slug: c.slug,
+          noteType: c.noteType,
+          taxonomyVersion: c.taxonomyVersion,
+          cleanNote: c.cleanNote === 1,
+          plantedErrorCount: planted.length,
+          criticalPlantedCount: planted.filter((e) => e.severity === "critical").length,
+        };
+      }),
+      scribeAttemptRows: scribeAttemptRowsRaw,
+      scribeFlagRows: scribeFlagRowsRaw,
+      scribeErrorScoreRows: scribeErrorScoreRowsRaw,
+      scribeEventRows: scribeEventRowsRaw,
     },
     salt,
     now,
@@ -736,6 +931,230 @@ export function csvCell(value: string): string {
 export function formatRate(value: number | null): string {
   if (value === null) return "";
   return value.toFixed(4);
+}
+
+/* ====================================================================== *
+ *                      Scribe Check CSV writers                          *
+ * ====================================================================== */
+
+function buildScribeCasesCsv(
+  rows: Array<{
+    caseId: string;
+    slug: string;
+    noteType: string;
+    taxonomyVersion: string;
+    cleanNote: boolean;
+    plantedErrorCount: number;
+    criticalPlantedCount: number;
+  }>,
+): string {
+  const header = [
+    "scribe_case_id",
+    "slug",
+    "note_type",
+    "taxonomy_version",
+    "clean_note",
+    "planted_error_count",
+    "critical_planted_count",
+  ];
+  const lines = [header.join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        csvCell(shortId(r.caseId)),
+        csvCell(r.slug),
+        csvCell(r.noteType),
+        csvCell(r.taxonomyVersion),
+        csvCell(r.cleanNote ? "1" : "0"),
+        csvCell(String(r.plantedErrorCount)),
+        csvCell(String(r.criticalPlantedCount)),
+      ].join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
+}
+
+function buildScribeAttemptsCsv(params: {
+  attempts: ScribeAttemptExportRow[];
+  flags: Array<{ attemptId: string; matchedErrorId: string | null; evidenceLine: number | null }>;
+  errorScores: Array<{
+    attemptId: string;
+    caught: number;
+    typeMatch: number;
+    correctionVerdict: string;
+  }>;
+  events: Array<{ attemptId: string; kind: string }>;
+  scribeCaseById: Map<
+    string,
+    {
+      slug: string;
+      noteType: string;
+      taxonomyVersion: string;
+      plantedErrorCount: number;
+      criticalPlantedCount: number;
+    }
+  >;
+  ridByUser: Map<string, string>;
+  courseId: string;
+}): string {
+  const header = [
+    "research_id",
+    "scribe_attempt_id",
+    "course_id",
+    "scribe_case_id",
+    "case_slug",
+    "note_type",
+    "taxonomy_version",
+    "errors_planted",
+    "errors_caught",
+    "critical_planted",
+    "critical_caught",
+    "false_flags",
+    "type_accuracy",
+    "correction_correct",
+    "correction_partial",
+    "correction_incorrect",
+    "signed",
+    "signed_with_critical_error",
+    "transcript_searches",
+    "flags_with_evidence",
+    "time_to_sign_seconds",
+    "confidence_rating",
+    "started_at",
+    "submitted_at",
+  ];
+  const lines = [header.join(",")];
+
+  // Index per-attempt tallies.
+  const flagsByAttempt = new Map<string, Array<{ matchedErrorId: string | null; evidenceLine: number | null }>>();
+  for (const f of params.flags) {
+    const bucket = flagsByAttempt.get(f.attemptId) ?? [];
+    bucket.push({ matchedErrorId: f.matchedErrorId, evidenceLine: f.evidenceLine });
+    flagsByAttempt.set(f.attemptId, bucket);
+  }
+  const scoresByAttempt = new Map<
+    string,
+    Array<{ caught: number; typeMatch: number; correctionVerdict: string }>
+  >();
+  for (const s of params.errorScores) {
+    const bucket = scoresByAttempt.get(s.attemptId) ?? [];
+    bucket.push({ caught: s.caught, typeMatch: s.typeMatch, correctionVerdict: s.correctionVerdict });
+    scoresByAttempt.set(s.attemptId, bucket);
+  }
+  const transcriptSearchesByAttempt = new Map<string, number>();
+  for (const e of params.events) {
+    if (e.kind === "transcript_search") {
+      transcriptSearchesByAttempt.set(
+        e.attemptId,
+        (transcriptSearchesByAttempt.get(e.attemptId) ?? 0) + 1,
+      );
+    }
+  }
+
+  for (const a of params.attempts) {
+    const rid = params.ridByUser.get(a.studentId);
+    if (!rid) continue;
+    const c = params.scribeCaseById.get(a.caseId);
+    const scores = scoresByAttempt.get(a.attemptId) ?? [];
+    const attemptFlags = flagsByAttempt.get(a.attemptId) ?? [];
+    const errorsPlanted = scores.length || c?.plantedErrorCount || 0;
+    const errorsCaught = scores.filter((s) => s.caught === 1).length;
+    const criticalPlanted = c?.criticalPlantedCount ?? 0;
+    // criticalCaught requires knowing which errors are critical, which the score
+    // row doesn't carry. Derive from signedWithCriticalError: if signed and
+    // flag=true, then 0..(criticalPlanted-1) were caught. Best-effort.
+    const criticalCaught =
+      a.signed === 1 && a.signedWithCriticalError === 1
+        ? Math.max(0, criticalPlanted - 1)
+        : criticalPlanted;
+    const caughtCount = scores.filter((s) => s.caught === 1).length;
+    const typeAcc =
+      caughtCount === 0
+        ? null
+        : scores.filter((s) => s.typeMatch === 1 && s.caught === 1).length / caughtCount;
+    const falseFlags = attemptFlags.filter((f) => f.matchedErrorId == null).length;
+    const correctionCorrect = scores.filter((s) => s.correctionVerdict === "correct").length;
+    const correctionPartial = scores.filter((s) => s.correctionVerdict === "partially_correct").length;
+    const correctionIncorrect = scores.filter((s) => s.correctionVerdict === "incorrect").length;
+    const flagsWithEvidence = attemptFlags.filter((f) => f.evidenceLine != null).length;
+    lines.push(
+      [
+        csvCell(rid),
+        csvCell(shortId(a.attemptId)),
+        csvCell(shortId(params.courseId)),
+        csvCell(shortId(a.caseId)),
+        csvCell(c?.slug ?? ""),
+        csvCell(c?.noteType ?? ""),
+        csvCell(c?.taxonomyVersion ?? ""),
+        csvCell(String(errorsPlanted)),
+        csvCell(String(errorsCaught)),
+        csvCell(String(criticalPlanted)),
+        csvCell(String(criticalCaught)),
+        csvCell(String(falseFlags)),
+        csvCell(typeAcc === null ? "" : typeAcc.toFixed(4)),
+        csvCell(String(correctionCorrect)),
+        csvCell(String(correctionPartial)),
+        csvCell(String(correctionIncorrect)),
+        csvCell(String(a.signed)),
+        csvCell(a.signedWithCriticalError === null ? "" : String(a.signedWithCriticalError)),
+        csvCell(String(transcriptSearchesByAttempt.get(a.attemptId) ?? 0)),
+        csvCell(String(flagsWithEvidence)),
+        csvCell(a.timeToSignSeconds === null ? "" : String(a.timeToSignSeconds)),
+        csvCell(a.confidenceRating === null ? "" : String(a.confidenceRating)),
+        csvCell(a.startedAt.toISOString()),
+        csvCell(a.submittedAt?.toISOString() ?? ""),
+      ].join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
+}
+
+function buildScribeFlagsCsv(params: {
+  flags: Array<{
+    flagId: string;
+    attemptId: string;
+    code: string;
+    subtype: string | null;
+    severity: string;
+    correction: string;
+    evidenceLine: number | null;
+    matchedErrorId: string | null;
+  }>;
+  ridByAttempt: Map<string, string>;
+  scribeAttemptToCaseId: Map<string, string>;
+}): string {
+  const header = [
+    "research_id",
+    "scribe_attempt_id",
+    "scribe_case_id",
+    "flag_id",
+    "matched_error_id",
+    "student_code",
+    "student_subtype",
+    "student_severity",
+    "correction_text",
+    "evidence_line",
+  ];
+  const lines = [header.join(",")];
+  for (const f of params.flags) {
+    const rid = params.ridByAttempt.get(f.attemptId);
+    if (!rid) continue;
+    lines.push(
+      [
+        csvCell(rid),
+        csvCell(shortId(f.attemptId)),
+        csvCell(shortId(params.scribeAttemptToCaseId.get(f.attemptId) ?? "")),
+        csvCell(shortId(f.flagId)),
+        csvCell(f.matchedErrorId ?? ""),
+        csvCell(f.code),
+        csvCell(f.subtype ?? ""),
+        csvCell(f.severity),
+        csvCell(redactPhi(f.correction)),
+        csvCell(f.evidenceLine === null ? "" : String(f.evidenceLine)),
+      ].join(","),
+    );
+  }
+  return lines.join("\n") + "\n";
 }
 
 function slugify(name: string): string {

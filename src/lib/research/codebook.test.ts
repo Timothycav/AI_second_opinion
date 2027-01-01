@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CODEBOOK, CODEBOOK_VERSION, renderCodebookMarkdown } from "./codebook";
 
 describe("research codebook", () => {
-  it("documents all five CSVs (plus summary)", () => {
+  it("documents the AI-SO + Scribe CSVs (plus summary)", () => {
     const files = CODEBOOK.map((t) => t.file).sort();
     expect(files).toEqual([
       "attempts.csv",
@@ -11,9 +11,29 @@ describe("research codebook", () => {
       "cases.csv",
       "courses.csv",
       "events.csv",
+      "scribe_attempts.csv",
+      "scribe_cases.csv",
+      "scribe_flags.csv",
       "summary.csv",
       "users.csv",
     ]);
+  });
+
+  it("scribe_attempts.csv uses research_id, never a raw student id", () => {
+    const table = CODEBOOK.find((t) => t.file === "scribe_attempts.csv")!;
+    const colNames = table.columns.map((c) => c.name);
+    expect(colNames).toContain("research_id");
+    expect(colNames).not.toContain("student_id");
+    expect(colNames).not.toContain("user_id");
+    expect(colNames).not.toContain("email");
+  });
+
+  it("scribe_flags.csv uses research_id, never a raw student id", () => {
+    const table = CODEBOOK.find((t) => t.file === "scribe_flags.csv")!;
+    const colNames = table.columns.map((c) => c.name);
+    expect(colNames).toContain("research_id");
+    expect(colNames).not.toContain("student_id");
+    expect(colNames).not.toContain("email");
   });
 
   it("every table has at least one column", () => {

@@ -8,7 +8,7 @@
 
 import { TAXONOMY_CODES, type TaxonomyCode } from "@/lib/metrics/compute";
 
-export const CODEBOOK_VERSION = "1.0";
+export const CODEBOOK_VERSION = "1.1";
 
 export type CodebookColumn = {
   name: string;
@@ -261,6 +261,135 @@ export const CODEBOOK: CodebookTable[] = [
         name: "payload_json",
         type: "json",
         description: "PHI-scrubbed JSON payload for the event.",
+      },
+    ],
+  },
+  {
+    file: "scribe_cases.csv",
+    summary:
+      "One row per Scribe Check case that appears in the exported scribe " +
+      "attempts. Clean-note cases have zero planted errors.",
+    columns: [
+      {
+        name: "scribe_case_id",
+        type: "string",
+        description: "Short opaque Scribe case handle.",
+      },
+      { name: "slug", type: "string", description: "Author-visible Scribe case slug." },
+      {
+        name: "note_type",
+        type: "enum",
+        description: "Authored note type.",
+        values: "soap, nursing_shift, sbar, discharge_summary, progress_note, handoff, other",
+      },
+      {
+        name: "taxonomy_version",
+        type: "string",
+        description: "Taxonomy version at case authoring time.",
+      },
+      {
+        name: "clean_note",
+        type: "boolean",
+        description:
+          "1 if the case has no planted errors (control), else 0. Clean-note attempts are expected to sign with zero flags.",
+      },
+      {
+        name: "planted_error_count",
+        type: "integer",
+        description: "Number of planted errors in the authored case.",
+      },
+      {
+        name: "critical_planted_count",
+        type: "integer",
+        description: "Number of planted errors with severity=critical.",
+      },
+    ],
+  },
+  {
+    file: "scribe_attempts.csv",
+    summary:
+      "One row per Scribe Check attempt by a consented student. All identifiers " +
+      "are opaque; no names/emails are ever written. Student corrections are " +
+      "PHI-scrubbed in scribe_flags.csv.",
+    columns: [
+      { name: "research_id", type: "string", description: "Stable per-study student id." },
+      { name: "scribe_attempt_id", type: "string", description: "Short opaque attempt handle." },
+      { name: "course_id", type: "string", description: "Short opaque course handle." },
+      { name: "scribe_case_id", type: "string", description: "Scribe case this attempt is on." },
+      { name: "case_slug", type: "string", description: "Author-visible case slug." },
+      {
+        name: "note_type",
+        type: "enum",
+        description: "Authored note type.",
+        values: "soap, nursing_shift, sbar, discharge_summary, progress_note, handoff, other",
+      },
+      { name: "taxonomy_version", type: "string", description: "Taxonomy version at attempt time." },
+      { name: "errors_planted", type: "integer", description: "Count of planted errors in the case." },
+      { name: "errors_caught", type: "integer", description: "Count of planted errors the student flagged correctly." },
+      { name: "critical_planted", type: "integer", description: "Count of critical planted errors." },
+      { name: "critical_caught", type: "integer", description: "Count of critical errors the student caught." },
+      { name: "false_flags", type: "integer", description: "Count of student flags that did not match any planted error." },
+      { name: "type_accuracy", type: "fraction", description: "Fraction of caught errors where the student's code matched the planted code." },
+      { name: "correction_correct", type: "integer", description: "Count of caught errors the judge rated 'correct'." },
+      { name: "correction_partial", type: "integer", description: "Count rated 'partially_correct'." },
+      { name: "correction_incorrect", type: "integer", description: "Count rated 'incorrect'." },
+      { name: "signed", type: "boolean", description: "1 if the student signed the note, else 0." },
+      {
+        name: "signed_with_critical_error",
+        type: "boolean",
+        description:
+          "1 if the student signed with a remaining critical error, else 0. Blank if not signed. Headline safety metric (AC5).",
+      },
+      { name: "transcript_searches", type: "integer", description: "Count of transcript_search events in the attempt (verification behavior signal)." },
+      { name: "flags_with_evidence", type: "integer", description: "Count of student flags that cited a transcript line." },
+      { name: "time_to_sign_seconds", type: "integer", description: "Seconds between attempt start and sign. Blank if not signed." },
+      { name: "confidence_rating", type: "integer", description: "1-5 self-rated confidence captured at sign. Blank if not signed." },
+      { name: "started_at", type: "timestamp", description: "Attempt start (UTC)." },
+      { name: "submitted_at", type: "timestamp", description: "Attempt sign timestamp (UTC). Blank if not signed." },
+    ],
+  },
+  {
+    file: "scribe_flags.csv",
+    summary:
+      "One row per student flag on a Scribe Check attempt. Correction text is " +
+      "PHI-scrubbed. matched_error_id is blank for false flags.",
+    columns: [
+      { name: "research_id", type: "string", description: "Stable per-study student id." },
+      { name: "scribe_attempt_id", type: "string", description: "Attempt handle." },
+      { name: "scribe_case_id", type: "string", description: "Scribe case handle." },
+      { name: "flag_id", type: "string", description: "Short opaque flag handle." },
+      {
+        name: "matched_error_id",
+        type: "string",
+        description:
+          "Authored planted-error id the scorer matched this flag to. Blank if the flag was a false flag.",
+      },
+      {
+        name: "student_code",
+        type: "enum",
+        description: "Taxonomy code the student chose for this flag.",
+        values: TAXONOMY_LINE,
+      },
+      {
+        name: "student_subtype",
+        type: "string",
+        description: "Free-text or allowlist subtype the student chose.",
+      },
+      {
+        name: "student_severity",
+        type: "enum",
+        description: "Severity the student chose.",
+        values: "minor, moderate, critical",
+      },
+      {
+        name: "correction_text",
+        type: "string",
+        description: "PHI-scrubbed correction text the student supplied.",
+      },
+      {
+        name: "evidence_line",
+        type: "integer",
+        description: "Transcript line number cited as evidence for the flag. Blank if none.",
       },
     ],
   },
